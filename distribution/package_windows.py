@@ -95,12 +95,18 @@ def archive(bundle, output):
         if not path.is_file():
             continue
         relative = path.relative_to(bundle)
-        if '__pycache__' in relative.parts or relative.parts[0] in {'.venv', 'workspace'} or 'workspace' in relative.parts or path.suffix in {'.pyc', '.pyo'}:
+        if '__pycache__' in relative.parts or relative.parts[0] in {'.venv', 'workspace', 'runs'} or 'workspace' in relative.parts or path.name == 'installation.json' or path.suffix in {'.pyc', '.pyo'}:
             continue
         if path.suffix == '.py' and relative.as_posix() not in allowed_python:
             raise ValueError(f'Unexpected Python implementation: {relative}')
         if path.suffix in {'.c', '.cpp', '.h', '.pdb', '.obj', '.lib', '.exp'} or '.git' in relative.parts:
             raise ValueError(f'Private build material: {relative}')
+        if path.suffix == '.zip':
+            with zipfile.ZipFile(path) as nested:
+                for name in nested.namelist():
+                    member=Path(name)
+                    if member.suffix in {'.py','.pyc','.c','.cpp','.h','.pdb'} or '.git' in member.parts:
+                        raise ValueError(f'Implementation inside nested archive: {relative}/{name}')
         files.append(path)
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
