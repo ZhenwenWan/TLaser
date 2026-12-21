@@ -7,7 +7,7 @@ import numpy as np
 from .config import validate, config_id, fingerprint
 from .dataset import case_at
 from .physics import solve_curve
-from .pinn import load, train, metric_error, CURRENT_FLOOR, POWER_FLOOR
+from .inference import load, metric_error, CURRENT_FLOOR, POWER_FLOOR
 from .store import write_json
 
 
@@ -69,6 +69,7 @@ def create(target,model_path,dataset,output,seed=621):
 
 
 def step(output,steps=1,progress=None):
+    from .pinn import train
     if type(steps) is not int or not 1<=steps<=10:
         raise ValueError("Run 1–10 iterations at a time")
     output=Path(output)

@@ -109,7 +109,10 @@ def render_pinn_surrogate(c, surrogate, t):
     a, b, d = st.columns(3)
     a.metric(t("Inputs", "输入数"), 7)
     b.metric(t("Outputs", "输出数"), 105)
-    d.metric(t("Trainable weights", "模型参数量"), f"{sum(p.numel() for p in surrogate.model.parameters()):,}")
+    count = (sum(value.size for value in surrogate.weights.values())
+             if getattr(surrogate, "weights", None) is not None
+             else sum(p.numel() for p in surrogate.model.parameters()))
+    d.metric(t("Trainable weights", "模型参数量"), f"{count:,}")
     st.success(t("Trained model loaded · CPU inference", "已加载训练模型 · CPU 推理"))
     st.write(t("7 inputs → 128 → 128 → 128 → 105 outputs: optical power, efficiency, terminal current, and two 51-point profiles.",
                "7 维输入 → 128 → 128 → 128 → 105 维输出：光功率、效率、端口电流以及两组 51 点剖面。"))

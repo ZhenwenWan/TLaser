@@ -1,7 +1,8 @@
-"""Check the six generated pages and their local links in the target site checkout."""
+"""Check TLaser public pages, nested guides, assets and source-link privacy."""
 import argparse
 from html.parser import HTMLParser
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit,unquote
 
@@ -26,7 +27,8 @@ class Links(HTMLParser):
 
 def check(root):
     root=Path(root).resolve()
-    files=[f"{app}{suffix}.html" for app in ["TLaser","TLaser3D","TLaser1D"] for suffix in ["","_CN"]]
+    files=[Path(f"{app}{suffix}.html") for app in ["TLaser","TLaser3D","TLaser1D","TLaser3D_User_Guide"] for suffix in ["","_CN"]]
+    files += [Path("Projects/TLaser1D")/f"index{suffix}.html" for suffix in ["","_CN"]]
     checked=0
     errors=[]
     for file in files:
@@ -34,19 +36,27 @@ def check(root):
             text=(root/file).read_text(encoding="utf-8")
             parser=Links()
             parser.feed(text)
-            expected="zh-CN" if "_CN" in file else "en"
+            expected="zh-CN" if "_CN" in str(file) else "en"
             if parser.language!=expected or parser.titles!=1 or "\ufffd" in text:
-                errors.append(file+": language/title/encoding error")
+                errors.append(str(file)+": language/title/encoding error")
+            if re.search(r"github\.com/|git\s+clone",text,re.I):
+                errors.append(str(file)+": public source/clone link")
             for url in parser.links:
                 part=urlsplit(url)
                 if part.scheme or part.netloc or not part.path:
                     continue
-                target=(root/unquote(part.path)).resolve()
+                target=(root/file.parent/unquote(part.path)).resolve()
                 if not target.is_relative_to(root) or not target.is_file():
-                    errors.append(file+": missing local asset "+url)
+                    errors.append(str(file)+": missing local asset "+url)
                 checked+=1
         except OSError as e:
             errors.append(str(e))
+    for guide in (root/"Projects/TLaser1D").glob("**/*"):
+        if guide.suffix in (".md",".json") and re.search(r"github\.com/|git\s+clone",guide.read_text(encoding="utf-8"),re.I):
+            errors.append(str(guide.relative_to(root))+": public source/clone link")
+    for guide in root.glob("TLaser_User_Manual*.md"):
+        if re.search(r"github\.com/|git\s+clone",guide.read_text(encoding="utf-8"),re.I):
+            errors.append(guide.name+": legacy public source/clone link")
     return {"pages":len(files),"local_links_checked":checked,"passed":not errors,"errors":errors}
 
 

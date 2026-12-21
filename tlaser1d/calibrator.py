@@ -7,7 +7,7 @@ import numpy as np
 from scipy.optimize import least_squares
 from .config import validate, config_id
 from .physics import solve_curve
-from .pinn import CURRENT_FLOOR, POWER_FLOOR, metric_error
+from .inference import CURRENT_FLOOR, POWER_FLOOR, metric_error
 
 
 def synthetic_measurement(c):

@@ -1,19 +1,827 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="TLaser3D · Coupled 1D–2D laser modeling"><title>TLaser3D · Coupled 1D–2D laser modeling</title><link rel="stylesheet" href="styles.css"><style>
-:root{color-scheme:dark;--bg:#0a192f;--panel:#11233e;--text:#e6f1ff;--muted:#a8b8d2;--accent:#64ffda;--line:#29415f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
-main{max-width:1120px;margin:auto;padding:28px 24px 70px}nav{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:50px}
-a{color:var(--accent);text-underline-offset:4px}nav a{text-decoration:none}nav a:first-child{margin-right:auto;font-weight:700;font-size:21px}
-.eyebrow{color:var(--accent);font-size:13px;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(44px,7vw,80px);line-height:1.05;letter-spacing:-.05em;margin:16px 0 24px}
-h2{font-size:29px;line-height:1.2;margin:0 0 18px}h3{font-size:24px;margin:6px 0 12px}.lead{max-width:760px;font-size:21px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.card{padding:30px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-.card p,.muted{color:var(--muted)}section{margin-top:54px}.tag{display:inline-block;color:var(--accent);font-size:13px;border:1px solid var(--line);border-radius:20px;padding:3px 12px;margin-bottom:14px}
-.button{display:inline-block;border:1px solid var(--accent);padding:10px 18px;border-radius:7px;text-decoration:none;margin:8px 10px 0 0}.primary{background:var(--accent);color:var(--bg);font-weight:650}
-pre{background:#071526;padding:20px;border-radius:9px;overflow:auto;border:1px solid var(--line)}code{font:14px/1.65 ui-monospace,monospace}table{border-collapse:collapse;width:100%}td,th{padding:13px;text-align:left;border-bottom:1px solid var(--line)}
-ol,ul{padding-left:23px}li{margin:10px 0}footer{margin-top:64px;border-top:1px solid var(--line);padding-top:24px;color:var(--muted);font-size:14px}.stack{display:flex;align-items:stretch;min-height:110px;margin:24px 0;gap:3px}.layer{flex:1;background:#224469;border-top:4px solid #6f9fc9;padding:18px 10px;font-size:13px;text-align:center}.active{background:#144d48;border-color:var(--accent)}
-@media(max-width:700px){.grid{grid-template-columns:1fr}main{padding:22px 18px}.card{padding:23px}.stack{flex-direction:column}.lead{font-size:18px}nav{gap:14px;margin-bottom:35px}}
-</style></head><body><main><nav aria-label="Main"><a href="TLaser_CN.html">TLaser</a><a href="TLaser3D_CN.html">TLaser3D</a><a href="TLaser1D_CN.html">TLaser1D</a><a href="https://github.com/ZhenwenWan/TLaser">GitHub</a><a href="TLaser3D.html" lang="en">English</a></nav><span class="tag">现有应用 · 重新命名</span><h1>TLaser3D</h1><p class="lead">原 TLaser 应用现更名为 TLaser3D：在共享器件工作区中耦合纵向一维与横向二维激光器物理。</p><section class="card"><h2>保留的工作流</h2><ul><li>带版本的脊形器件配置与 15 部件交互几何</li><li>CAD 截面、网格及横纵向光热耦合</li><li>PINN 数据生成与训练、性能预测及 LIV 标定</li><li>原有 VCSEL 演示与历史作业</li></ul></section><section><h2>运行 TLaser3D</h2><pre><code>.\run_tlaser3d.ps1
-# http://127.0.0.1:8501
-# Compatible aliases / 兼容旧入口
-.\run_tlaser.ps1
-python -m streamlit run app.py</code></pre><p class="muted">三维几何用于参考可视化，所连接的物理是准三维，并非完整三维偏微分方程求解。空间场作业仍需兼容的外部 Lasers/Elmer/Gmsh 环境；内置纵向预测器与 TLaser1D 不依赖该环境。</p><a class="button primary" href="https://github.com/ZhenwenWan/TLaser/blob/main/Doc/TLaser3D.md">应用说明</a><a class="button" href="https://github.com/ZhenwenWan/TLaser/blob/main/Doc/solver_validation.md">原有求解器验证</a></section><footer>科研原型 · 本地计算 · 无实测器件验证。<br>TLaser · 21 December 2026 · <a href="index.html">项目首页</a></footer></main></body></html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>TLaser3D - 激光器性能在线实时预测与参数标定半导体激光器平台</title>
+    <link href="styles.css" rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        /* Dedicated TLaser3D premium styles building on global styles.css */
+        .plaser-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            color: #e6f1ff;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #0d1e3d 0%, #0a192f 100%);
+            border-radius: 12px;
+            border: 1px solid #233554;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(100, 255, 218, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-tagline {
+            color: #64ffda;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .hero-title {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin: 0 0 20px 0;
+            line-height: 1.2;
+        }
+
+        .hero-desc {
+            max-width: 800px;
+            margin: 0 auto 30px auto;
+            color: #8892b0;
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: #64ffda;
+            color: #0a192f;
+            border: 1px solid #64ffda;
+        }
+
+        .btn-primary:hover {
+            background-color: transparent;
+            color: #64ffda;
+            box-shadow: 0 0 15px rgba(100, 255, 218, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: #8892b0;
+            border: 1px solid #30363d;
+        }
+
+        .btn-secondary:hover {
+            color: #64ffda;
+            border-color: #64ffda;
+            background-color: rgba(100, 255, 218, 0.05);
+        }
+
+        .nav-section {
+            margin-bottom: 50px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            border-bottom: 2px solid #233554;
+            margin-bottom: 25px;
+            gap: 10px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #8892b0;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: #64ffda;
+        }
+
+        .tab-btn.active {
+            color: #64ffda;
+            border-bottom: 2px solid #64ffda;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            gap: 30px;
+            background-color: #112240;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #233554;
+        }
+
+        .tab-content.active {
+            display: flex;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-text {
+            flex: 1.2;
+        }
+
+        .tab-text p {
+            color: #8892b0;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .tab-visual {
+            flex: 0.8;
+            background-color: #0a192f;
+            border-radius: 6px;
+            border: 1px solid #233554;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            min-height: 200px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95rem;
+            text-align: left;
+        }
+
+        .comparison-table th {
+            border-bottom: 2px solid #233554;
+            padding: 12px 10px;
+            color: #64ffda;
+            font-weight: bold;
+        }
+
+        .comparison-table td {
+            border-bottom: 1px solid #233554;
+            padding: 12px 10px;
+            color: #cbd5e1;
+        }
+
+        .section-header {
+            margin-bottom: 30px;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            color: #ffffff;
+            margin: 0 0 10px 0;
+            font-weight: bold;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-header h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -5px;
+            width: 50px;
+            height: 2px;
+            background-color: #64ffda;
+        }
+
+        .section-header p {
+            color: #8892b0;
+            margin: 5px 0 0 0;
+        }
+
+        .split-layout {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+
+        .split-col {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .highlight-box {
+            background-color: rgba(100, 255, 218, 0.05);
+            border-left: 3px solid #64ffda;
+            padding: 20px;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+            color: #cbd5e1;
+        }
+
+        @media (max-width: 768px) {
+            .tab-content {
+                flex-direction: column;
+            }
+            .hero-title {
+                font-size: 2.2rem;
+            }
+        }
+
+        /* Engineering Mapping Section premium styles */
+        .mapping-stepper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #0a192f;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #233554;
+            margin-bottom: 30px;
+            position: relative;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .step-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            min-width: 120px;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .step-icon-circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: #112240;
+            border: 2px solid #233554;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            color: #8892b0;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .step-node.active .step-icon-circle {
+            border-color: #64ffda;
+            color: #64ffda;
+            background-color: rgba(100, 255, 218, 0.1);
+            box-shadow: 0 0 12px rgba(100, 255, 218, 0.2);
+        }
+
+        .step-node:hover .step-icon-circle {
+            border-color: #64ffda;
+            color: #64ffda;
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            color: #8892b0;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .step-node.active .step-label {
+            color: #64ffda;
+            font-weight: bold;
+        }
+
+        .step-connector {
+            position: absolute;
+            height: 2px;
+            background-color: #233554;
+            top: 42px;
+            left: 10%;
+            right: 10%;
+            z-index: 1;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .step-connector {
+                display: none;
+            }
+            .mapping-stepper {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .step-node {
+                flex-direction: row;
+                text-align: left;
+                gap: 15px;
+            }
+            .step-icon-circle {
+                margin-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body><style>body>nav a{color:#64ffda;text-decoration:none}body>nav a:hover{text-decoration:underline}</style><nav style="max-width:1160px;margin:20px auto;padding:0 20px;display:flex;gap:25px"><a href="TLaser_CN.html">TLaser</a><a href="TLaser1D_CN.html">TLaser1D</a><a href="TLaser3D.html">English</a></nav>
+    <div class="plaser-container">
+
+        <!-- Language Switcher -->
+        <div style="text-align: right; padding: 15px 0 0 0; margin-bottom: -10px;">
+            <a href="TLaser3D.html" style="color: #64ffda; text-decoration: none; font-size: 0.9rem; font-weight: 500; border: 1px solid #64ffda; padding: 5px 12px; border-radius: 4px; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 6px;">
+                🇺🇸 English
+            </a>
+        </div>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-tagline">激光器性能在线实时预测与参数标定</div>
+            <h1 class="hero-title" style="margin: 0 0 10px 0;">TLaser3D</h1>
+            <p class="hero-desc" style="font-size: 1.05rem; margin: 0 auto 0 auto;">基于物理信息神经网络（PINN）代理模型与参数反演的光通信半导体激光器数字孪生系统</p>
+        </section>
+
+        <!-- Industry Value Chain & Autonomy Section -->
+        <section class="nav-section" id="industry-autonomy">
+            <div class="section-header">
+                <h2>使命与担当</h2>
+                <p>TLaser3D 在高速光电芯片产业链、物理仿真壁垒与数字孪生闭环中的定位与使命：</p>
+            </div>
+
+            <!-- Two-column highlight grid -->
+            <div class="split-layout" style="gap: 30px; margin-bottom: 30px;">
+                <!-- Column 1: Market & Supply Chain Challenge -->
+                <div class="split-col" style="background-color: #112240; padding: 25px; border-radius: 8px; border: 1px solid #233554; flex: 1.1;">
+                    <h3 style="color: #64ffda; margin-top: 0; font-size: 1.25rem;"><i class="fas fa-chart-line" style="margin-right: 8px;"></i> 光模块市场与高速芯片短板</h3>
+                    <p style="color: #8892b0; line-height: 1.6; font-size: 0.95rem;">
+                        芯片、电芯、光芯、光模块，已经成为广受关注的产业热词。AI 数据中心建设推动高速光模块需求迅猛增长。不同机构统计口径有所差异，但普遍认为，<strong>2025 年全球光模块市场规模已经达到约 1600 亿元人民币</strong>，并将继续保持高速增长。
+                    </p>
+                    <p style="color: #8892b0; line-height: 1.6; font-size: 0.95rem;">
+                        中国已经成为全球光模块制造大国，但在高速 DFB、EML 激光芯片等核心环节，仍然面临明显短板。Coherent、Lumentum、三菱电机、住友电工等美日企业凭借长期技术积累，在 25G 及以上高速 DFB、EML 芯片领域建立了较高的技术和专利壁垒。武汉敏芯、源杰科技等中国企业已经在 2.5G、10G 和部分 25G 产品上实现国产化突破，但更高速率、更高可靠性的高端光芯片仍处于追赶阶段，供应链风险不容忽视。
+                    </p>
+                </div>
+
+                <!-- Column 2: The Need for Closed-Loop Digital Twins -->
+                <div class="split-col" style="background-color: #112240; padding: 25px; border-radius: 8px; border: 1px solid #233554; flex: 0.9;">
+                    <h3 style="color: #64ffda; margin-top: 0; font-size: 1.25rem;"><i class="fas fa-sync" style="margin-right: 8px;"></i> 仿真设计与双向数字孪生</h3>
+                    <p style="color: #8892b0; line-height: 1.6; font-size: 0.95rem;">
+                        制造离不开设计，设计离不开仿真。光芯片这类高端制造，不仅需要多物理场仿真软件，更需要将正向设计、产品测试与反向参数标定反复迭代的数字孪生技术。
+                    </p>
+                    <p style="color: #8892b0; line-height: 1.6; font-size: 0.95rem;">
+                        任何一套芯片设计方案，在流片和制造之后，都会受到工艺波动、材料偏差及封装条件的影响。实测性能与设计性能之间，既存在同一批次的系统偏差，也存在不同器件之间的随机偏差。因此，仿真不能停留在“给定设计参数，计算理想性能”的单向流程，而应当利用实测数据反向校准材料、工艺及内部等效参数，再将校准结果反馈到下一轮设计和制造中。
+                    </p>
+                </div>
+            </div>
+
+            <!-- Analogy & Core Mission Callout -->
+            <div style="background-color: rgba(100, 255, 218, 0.03); padding: 30px; border-radius: 8px; border: 1px solid #64ffda; margin-bottom: 30px;">
+                <div class="split-layout" style="gap: 30px; margin-bottom: 0; align-items: center;">
+                    <div class="split-col" style="flex: 1.2;">
+                        <h4 style="color: #ffffff; margin-top: 0; font-size: 1.15rem; font-weight: bold;"><i class="fas fa-cloud-sun-rain" style="color: #64ffda; margin-right: 8px;"></i> 天气预报同化与芯片数字孪生</h4>
+                        <p style="color: #cbd5e1; line-height: 1.6; font-size: 0.95rem; margin-bottom: 0;">
+                            天气预报的发展提供了一个很好的参照。早期天气预报主要依赖观测数据和统计经验；随后发展出基于物理规律的数值模式；现代天气预报则将数值模式与实时观测通过<strong>资料同化</strong>结合起来，不断校准系统状态。高端芯片设计制造遵循同样的规律：既不能只凭已有案例和工程经验预测产品性能，也不能只依靠理想化的数值模型。真正有效的技术路线，是把物理模型、制造数据和测试数据结合起来，形成能够持续校准、预测与改进的数字孪生闭环。
+                        </p>
+                    </div>
+                    <div class="split-col" style="flex: 0.8; background-color: #0a192f; padding: 20px; border-radius: 6px; border: 1px solid #233554;">
+                        <h4 style="color: #64ffda; margin-top: 0; font-size: 1.05rem;"><i class="fas fa-graduation-cap"></i> 破除商业仿真壁垒</h4>
+                        <p style="color: #8892b0; line-height: 1.5; font-size: 0.85rem; margin-bottom: 0;">
+                            Crosslight PICS3D、Ansys Lumerical 等商业软件是重要的通用光电仿真工具，但其主要定位是正向数值分析。要用于高端激光芯片的自主研发，还需要建立面向具体产品、制造工艺和测试数据的闭环数字孪生系统。我们可以买到高速光芯片，却无法从供应商那里获得完整的内部设计参数、材料参数和工艺细节，更不可能获得一套能够反向解析某颗光芯片内部等效参数的软件系统。因此，中国高端光芯片自主化不仅要解决“如何制造”，还必须解决“如何理解、标定和持续改进”。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TLaser3D Mission & Capabilities -->
+            <div style="background-color: #112240; padding: 30px; border-radius: 8px; border: 1px solid #233554;">
+                <h3 style="color: #64ffda; margin-top: 0; font-size: 1.25rem;"><i class="fas fa-shield-alt" style="margin-right: 8px;"></i> TLaser3D 的核心定位与使命</h3>
+                <p style="color: #8892b0; line-height: 1.6; font-size: 0.95rem;">
+                    中国自主仿真软件起步较晚，复杂光—电—热多物理场耦合能力仍然不足，利用数字孪生加速光芯片研发和制造的技术体系也有待建立。TLaser3D 正是为解决这一问题而开发。其物理内核 <strong>Lasers</strong>，是一套面向通信激光芯片的高性能光—电—热耦合仿真系统。其机器学习驱动器 <strong>PLaser</strong> 利用物理信息神经网络、降阶模型和数据蒸馏技术，将高成本仿真与实验数据转化为可实时调用的数字模型。
+                </p>
+                <div class="split-layout" style="gap: 30px; margin-bottom: 20px; margin-top: 20px;">
+                    <div class="split-col" style="background-color: #0a192f; padding: 20px; border-radius: 6px; border: 1px solid #233554;">
+                        <strong style="color: #ffffff; display: block; margin-bottom: 8px;"><i class="fas fa-chevron-right" style="color: #64ffda;"></i> 正向预测</strong>
+                        <span style="color: #8892b0; font-size: 0.9rem; line-height: 1.5; display: block;">在七输入采样范围内预测简化模型性能；端到端延迟与实测器件精度仍需独立验证。</span>
+                    </div>
+                    <div class="split-col" style="background-color: #0a192f; padding: 20px; border-radius: 6px; border: 1px solid #233554;">
+                        <strong style="color: #ffffff; display: block; margin-bottom: 8px;"><i class="fas fa-chevron-left" style="color: #64ffda;"></i> 反向标定</strong>
+                        <span style="color: #8892b0; font-size: 0.9rem; line-height: 1.5; display: block;">根据光芯片或光模块在运行过程中的实测输入—输出数据，反向识别芯片内部难以直接测量的材料、工艺及等效设计参数。</span>
+                    </div>
+                </div>
+                <div class="highlight-box" style="margin-bottom: 0; background-color: rgba(100, 255, 218, 0.05);">
+                    <strong>闭环迭代：</strong> 设计 ➔ 仿真 ➔ 制造 ➔ 测试 ➔ 反向标定 ➔ 再设计。TLaser3D 的软件框架和核心算法已经建立。下一阶段需要与 DFB、EML 光芯片企业、光模块企业、封装测试企业及科研机构合作，引入真实的设计、工艺和测试数据，完成模型标定、工程验证和行业应用。中国光芯片自主，不能只有制造设备、工艺产线和材料供应链，还必须同步建立自主的设计仿真与数字孪生能力。TLaser3D 愿身许中国光芯制造，寻找志同道合的产业伙伴，共同建立中国自主的光芯数字孪生技术。
+                </div>
+            </div>
+        </section>
+
+        <!-- Engineering Mapping Section -->
+        <section class="nav-section" id="engineering-mapping">
+            <div class="section-header">
+                <h2>工程映射导图</h2>
+                <p>从真实光模块测试、内部激光芯片物理模型、PLaser 正向仿真到数字孪生工程决策</p>
+            </div>
+
+            <!-- Stepper controls -->
+            <div class="mapping-stepper">
+                <div class="step-connector"></div>
+                <div class="step-node active" onclick="openStep(event, 'step-module')">
+                    <div class="step-icon-circle"><i class="fas fa-box-open"></i></div>
+                    <div class="step-label">1. 真实光模块</div>
+                </div>
+                <div class="step-node" onclick="openStep(event, 'step-internals')">
+                    <div class="step-icon-circle"><i class="fas fa-microchip"></i></div>
+                    <div class="step-label">2. 内部光引擎</div>
+                </div>
+                <div class="step-node" onclick="openStep(event, 'step-chip')">
+                    <div class="step-icon-circle"><i class="fas fa-bolt"></i></div>
+                    <div class="step-label">3. 激光器芯片</div>
+                </div>
+                <div class="step-node" onclick="openStep(event, 'step-plaser')">
+                    <div class="step-icon-circle"><i class="fas fa-calculator"></i></div>
+                    <div class="step-label">4. PLaser正向仿真</div>
+                </div>
+                <div class="step-node" onclick="openStep(event, 'step-tlaser')">
+                    <div class="step-icon-circle"><i class="fas fa-sync-alt"></i></div>
+                    <div class="step-label">5. TLaser数字孪生</div>
+                </div>
+            </div>
+
+            <!-- Step content containers -->
+            <div class="tab-content active step-content" id="step-module" style="display: flex;">
+                <div class="tab-text">
+                    <h3 style="color: #64ffda; margin-top: 0;">第一层：真实光模块</h3>
+                    <p>光模块是通信光电产业链中最终交付客户的商品级硬件产品。它是可直接测量与测试的起点。</p>
+                    <ul>
+                        <li><strong>标准化封装形式：</strong> 标准的 SFP/QSFP 模块，可热插拔地插入交换机和服务器中。</li>
+                        <li><strong>可测性能数据：</strong> 可轻松在系统运行中测试总输出光强、端电压与发射光谱（L-I-V）曲线。</li>
+                        <li><strong>核心痛点：</strong> 内部激光器芯片的微观物性常数或物理损伤无法在不破坏外壳的前提下直接观测。</li>
+                    </ul>
+                </div>
+                <div class="tab-visual">
+                    <img src="optical_module_3d.jpg" alt="Telecom Optical Transceiver Module" style="width: 100%; max-height: 250px; object-fit: contain; border-radius: 4px; border: 1px solid #233554;">
+                </div>
+            </div>
+
+            <div class="tab-content step-content" id="step-internals" style="display: none;">
+                <div class="tab-text">
+                    <h3 style="color: #64ffda; margin-top: 0;">第二层：模块解耦与内部组件</h3>
+                    <p>拆解光模块后，内部包含协同调控电、光、热信号的多个子系统组件。</p>
+                    <ul>
+                        <li><strong>发射光组件 (TOSA)：</strong> 封装了激光器二极管芯片，并将其光束耦合至光纤输出通道。</li>
+                        <li><strong>辅助控制单元：</strong> 微型激光器驱动芯片、背光探测器（PD）监测光路、以及热电制冷器（TEC）。</li>
+                        <li><strong>参数关联：</strong> TLaser3D 利用模块级可测信号，逆向求解这些子系统内部由于老化或工艺偏差引起的物性常数飘移。</li>
+                    </ul>
+                </div>
+                <div class="tab-visual">
+                    <img src="exploded_module_internals.jpg" alt="Module Subsystems Exploded View" style="width: 100%; max-height: 250px; object-fit: contain; border-radius: 4px; border: 1px solid #233554;">
+                </div>
+            </div>
+
+            <div class="tab-content step-content" id="step-chip" style="display: none;">
+                <div class="tab-text">
+                    <h3 style="color: #64ffda; margin-top: 0;">第三层：激光器芯片与谐振腔几何</h3>
+                    <p>进入 TOSA 组件内部，即为产生相干光的有源核心——半导体激光器芯片。</p>
+                    <ul>
+                        <li><strong>有源层 (MQW)：</strong> 电流注入并产生受激辐射、光子放大的多量子阱波导结构。</li>
+                        <li><strong>谐振腔 (Cavity)：</strong> 提供光反馈的反射镜镜面（FP 腔解理面或 DBR 光栅）。</li>
+                        <li><strong>参数化结构：</strong> 谐振腔长度（L）、脊波导宽度（w）和有源层厚度（d）决定了阈值和增益大小。</li>
+                    </ul>
+                </div>
+                <div class="tab-visual">
+                    <img src="laser_chip_zoom.jpg" alt="Ridge Waveguide Semiconductor Laser Chip" style="width: 100%; max-height: 250px; object-fit: contain; border-radius: 4px; border: 1px solid #233554;">
+                </div>
+            </div>
+
+            <div class="tab-content step-content" id="step-plaser" style="display: none;">
+                <div class="tab-text">
+                    <h3 style="color: #64ffda; margin-top: 0;">第四层：PLaser 正向物理仿真器</h3>
+                    <p>PLaser 充当正向物理求解器的角色。它回答了：“给出特定的几何设计和电热参数，芯片内部产生怎样的物理场并表现出何种宏观性能？”</p>
+                    <ul>
+                        <li><strong>载流子传输与复合：</strong> 计算电子空穴连续性控制方程，包含辐射与非辐射（Shockley-Read-Hall, Auger）损耗项。</li>
+                        <li><strong>光子场传播：</strong> 基于二阶波动方程求解谐振腔纵向各点的光强分布与空间烧孔效应。</li>
+                        <li><strong>电热力耦合：</strong> 考虑大电流注入下的自热效应与结温漂移，重现热翻转特性。</li>
+                    </ul>
+                </div>
+                <div class="tab-visual">
+                    <img src="plaser_physics_schematic.jpg" alt="PLaser 3D Simulation Physics Map" style="width: 100%; max-height: 250px; object-fit: contain; border-radius: 4px; border: 1px solid #233554;">
+                </div>
+            </div>
+
+            <div class="tab-content step-content" id="step-tlaser" style="display: none;">
+                <div class="tab-text">
+                    <h3 style="color: #64ffda; margin-top: 0;">第五层：TLaser3D 数字孪生与逆向工程决策</h3>
+                    <p>TLaser3D 作为逆向校准引擎，回答了：“给出一组实测的 LIV 曲线，内部物理参数当前的真实值是多少？”</p>
+                    <ul>
+                        <li><strong>LIV 数据导入与验证：</strong> 读取实测输入数据，并通过严格的 JSON Schema 进行校验。</li>
+                        <li><strong>快速校准激光器：</strong> 基于 L-BFGS-B 算法逆向标定难以直接测量的 Rs, Rth, alpha_i 等常数。</li>
+                        <li><strong>工程决策闭环：</strong> 参数同步后的数字孪生体可在毫秒级时间内评估老化极限、支持设计改进并进行可靠性预测。</li>
+                    </ul>
+                </div>
+                <div class="tab-visual">
+                    <img src="tlaser_inverse_workflow.jpg" alt="TLaser3D Digital Twin Inverse Mapping Workflow" style="width: 100%; max-height: 250px; object-fit: contain; border-radius: 4px; border: 1px solid #233554;">
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Section: Chip to Geometrical Model -->
+        <section class="nav-section">
+            <div class="section-header">
+                <h2>物理对象与数字对象的孪生映射关系</h2>
+                <p>将激光器芯片的物理测试特征实时映射并标定至高精度物理代理模型。</p>
+            </div>
+
+            <div style="display: flex; gap: 20px; margin-bottom: 35px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 250px; text-align: center; background-color: #0a192f; padding: 15px; border-radius: 8px; border: 1px solid #233554; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                    <img src="3d_live_laser_chip.jpg" alt="3D Solid Laser Chip" style="width: 100%; border-radius: 4px; border: 1px solid #30363d; margin-bottom: 10px;"/>
+                    <strong style="color: #64ffda; font-size: 0.95rem; display: block; margin-bottom: 5px;">a. 三维激光器芯片装配图</strong>
+                    <p style="color: #8892b0; font-size: 0.85rem; margin: 0; line-height: 1.4;">脊波导半导体激光器二极管芯片的实体装配图结构。</p>
+                </div>
+                <div style="flex: 1; min-width: 250px; text-align: center; background-color: #0a192f; padding: 15px; border-radius: 8px; border: 1px solid #233554; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                    <img src="3d_transparent_transverse_slice.jpg" alt="3D Transparent Transverse Slice" style="width: 100%; border-radius: 4px; border: 1px solid #30363d; margin-bottom: 10px;"/>
+                    <strong style="color: #64ffda; font-size: 0.95rem; display: block; margin-bottom: 5px;">b. 横向二维切面 (x-y)</strong>
+                    <p style="color: #8892b0; font-size: 0.85rem; margin: 0; line-height: 1.4;">参数化脊宽 (w) 和有源层厚度 (d) 的横截面，由高精度求解器提供基础物理特征。</p>
+                </div>
+                <div style="flex: 1; min-width: 250px; text-align: center; background-color: #0a192f; padding: 15px; border-radius: 8px; border: 1px solid #233554; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                    <img src="3d_transparent_longitudinal_slice.jpg" alt="3D Transparent Longitudinal Slice" style="width: 100%; border-radius: 4px; border: 1px solid #30363d; margin-bottom: 10px;"/>
+                    <strong style="color: #64ffda; font-size: 0.95rem; display: block; margin-bottom: 5px;">c. 纵向谐振腔切面 (z)</strong>
+                    <p style="color: #8892b0; font-size: 0.85rem; margin: 0; line-height: 1.4;">沿有源多量子阱 (MQW) 纵向 z 轴方向的光波传播与载流子空间消耗网格。</p>
+                </div>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="openTab(event, 'pinn-surrogate')">1. 7D 物理信息网络模型</button>
+                <button class="tab-btn" onclick="openTab(event, 'physics-residuals')">2. 双重物理方程约束</button>
+                <button class="tab-btn" onclick="openTab(event, 'calibration-loop')">3. 参数在线拟合与标定</button>
+            </div>
+
+            <!-- Tab 1: PINN Surrogate -->
+            <div class="tab-content active" id="pinn-surrogate">
+                <div class="tab-text">
+                    <h3 style="color: #64ffda; margin-top: 0;">7D 实时神经网络代理模型</h3>
+                    <p>TLaser3D 采用 7D 物理信息神经网络代理模型取代传统的慢速数值网格积分方法。通过将物理几何结构参数化，数字孪生系统无需重建网格即可在毫秒级时间内做出准确预测。</p>
+                    <p>该代理模型输入为 7 维设计向量：
+                        $$\mathbf{X} = [R_1, R_2, L, T_0, I_{\text{active}}, w_{\text{active}}, d_{\text{active}}]$$
+                        输出为 105 维标量与数组，包含输出光功率 ($P_{\text{opt}}$)、电光转换效率 ($WPE$)、总输入电流 ($I_{\text{total}}$) 以及 51 个纵向位置点的载流子浓度 $N(z)$ 和光功率 $P(z)$ 空间分布曲线。</p>
+                    <div class="highlight-box">
+                        <strong>验证状态：</strong> 当前代理模型使用合成数据，仍需独立留出误差和端到端延迟验证；本版本没有确立低于 5 毫秒或 R² 精度保证。
+                    </div>
+                </div>
+                <div class="tab-visual" style="flex-direction: column;">
+                    <img src="pinn_training_loss.svg" alt="PINN Training Loss History" style="max-height: 180px; border-radius: 4px; border: 1px solid #30363d;">
+                    <span style="color: #8892b0; font-size: 7.5pt; font-style: italic; margin-top: 5px;">7D 代理模型训练收敛曲线图。</span>
+                </div>
+            </div>
+
+            <!-- Tab 2: Physics Residuals -->
+            <div class="tab-content" id="physics-residuals">
+                <div class="tab-text">
+                    <h3 style="color: #64ffda; margin-top: 0;">载流子与光子传播物理惩罚函数</h3>
+                    <p>为了使深度学习模型的预测符合物理真实规律，TLaser3D 在训练的损失反向传播通路中直接嵌入了物理微分控制方程。这使得模型在阈值点附近和强热效应下也能保持极高的物理保真度。</p>
+                    <ul>
+                        <li><strong>载流子连续性方程约束：</strong> 惩罚载流子产生、复合与受激辐射三者在稳态下的偏离：
+                            $$G_{\text{inj}} - R_{\text{rec}}(N(z)) - R_{\text{stim}}(N(z), P_{\text{tot}}(z)) = 0$$
+                        </li>
+                        <li><strong>光子传播微分方程约束：</strong> 约束光强沿谐振腔纵向传播的二阶波动微分特性：
+                            $$\frac{d^2P}{dz^2} - (\Gamma g(z) - \alpha_i)^2 P(z) = 0$$
+                        </li>
+                    </ul>
+                    <div class="highlight-box">
+                        <strong>微分正则化：</strong> 物理约束彻底消除传统拟合曲线在网格点上产生的非物理性毛刺与振荡，提供完全连续平滑的物理剖面。
+                    </div>
+                </div>
+                <div class="tab-visual">
+                    <svg viewBox="0 0 300 220" width="100%" height="100%">
+                        <rect x="20" y="30" width="260" height="150" rx="8" fill="#1e293b" stroke="#64ffda" stroke-width="1.5"/>
+                        <text x="150" y="60" fill="#ffffff" font-size="11.5" fontweight="bold" text-anchor="middle">PINN 综合损失函数</text>
+                        <rect x="40" y="85" width="220" height="25" rx="4" fill="#0f172a" stroke="#ff7b72"/>
+                        <text x="150" y="101" fill="#ff7b72" font-size="9.5" font-family="monospace" text-anchor="middle">数据回归均方误差 MSE</text>
+                        <rect x="40" y="120" width="220" height="25" rx="4" fill="#0f172a" stroke="#ff3366"/>
+                        <text x="150" y="136" fill="#ff3366" font-size="9.5" font-family="monospace" text-anchor="middle">载流子与光子波动方程残差</text>
+                        <text x="150" y="165" fill="#8892b0" font-size="8.5" text-anchor="middle">基于自动微分算法梯度惩罚</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Tab 3: Calibration -->
+            <div class="tab-content" id="calibration-loop">
+                <div class="tab-text">
+                    <h3 style="color: #64ffda; margin-top: 0;">在线拟合与参数标定优化环路</h3>
+                    <p>由于器件老化、工艺偏差和工作环境剧烈变化，激光器内部物理常数会随时间漂移。TLaser3D 通过在线读取外置 LIV (光强-电流-电压) 传感器测试曲线，反向求解器件的真实物理属性。</p>
+                    <p>标定优化程序采用 L-BFGS-B 极小化算法迭代更新以下 5 个关键物性参数：
+                        $$\boldsymbol{\theta} = [\alpha_i, \Gamma, C_{\text{multiplier}}, R_{\text{series}}, R_{\text{shunt}}]$$
+                    </p>
+                    <ul>
+                        <li><strong>内损耗 $\alpha_i$ 与局域限制因子 $\Gamma$：</strong> 修正激光器起振阈值与电光效率斜率。</li>
+                        <li><strong>俄歇复合乘数 $C$：</strong> 标定器件在大电流下的非辐射热骤降特性。</li>
+                        <li><strong>串联电阻 $R_s$ 与并联漏电电阻 $R_{\text{sh}}$：</strong> 极高精度拟合器件在电路层面的总电压和寄生电流特性。</li>
+                    </ul>
+                </div>
+                <div class="tab-visual" style="flex-direction: column;">
+                    <img src="calibration_fit.svg" alt="LIV Curve Fitting" style="max-height: 180px; border-radius: 4px; border: 1px solid #30363d;">
+                    <span style="color: #8892b0; font-size: 7.5pt; font-style: italic; margin-top: 5px;">标定程序拟合 LIV 测试数据前后的效果对比。</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- VCSEL Extension Demonstration -->
+        <section class="nav-section" style="background-color: #112240; padding: 35px; border-radius: 8px; border: 1px solid #233554; box-shadow: 0 4px 15px rgba(0,0,0,0.2); margin-bottom: 50px;">
+            <div class="section-header">
+                <h2>VCSEL 扩展演示 (VCSEL Extension Mode)</h2>
+                <p>垂直腔面发射激光器（VCSEL）数字孪生流程的简化物理验证与演示。</p>
+            </div>
+
+            <div class="split-layout" style="margin-bottom: 0; gap: 30px;">
+                <div class="split-col" style="flex: 1.2;">
+                    <p style="color: #cbd5e1; line-height: 1.6; margin-top: 0;">
+                        TLaser3D 引入了专门的 <strong>VCSEL 扩展演示模式</strong>，用于验证垂直腔面发射激光器的数值仿真与在线标定。该模式与边发射通信激光器模型（DFB/FP）物理架构分离，单独建立了基于圆柱形径向坐标系的简化物理求解器。
+                    </p>
+                    <p style="color: #8892b0; line-height: 1.6;">
+                        主要包含以下 VCSEL 特有物理机理与控制变量：
+                    </p>
+                    <ul style="color: #8892b0; line-height: 1.6; padding-left: 20px;">
+                        <li><strong>氧化孔径 (Aperture Diameter)：</strong> 调节氧化层孔径以控制横向光模约束及注入电流密度分布。</li>
+                        <li><strong>径向电流拥挤效应 (Current Crowding)：</strong> 真实仿真电极注入电流在氧化孔边缘集聚的物理现象。</li>
+                        <li><strong>径向空间烧孔效应 (Spatial Hole Burning)：</strong> 仿真强受激辐射在光场中心引起的载流子局部凹陷。</li>
+                        <li><strong>自热效应与热翻转 (Thermal Rollover)：</strong> 标定分布式布拉格反射镜（DBR）损耗与结温上升引起的功率骤降。</li>
+                    </ul>
+                    <div class="highlight-box" style="margin: 20px 0 0 0;">
+                        <strong>限制说明 (Notice)：</strong> 当前 VCSEL 仿真采用简化物性常数率方程（Reduced Physics Mode），在没有得到真实晶圆级 LIV-Wavelength 实测数据对齐验证前，仅作为数字孪生流程展示。
+                    </div>
+                </div>
+
+                <div class="split-col" style="flex: 0.8; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #0a192f; border-radius: 6px; border: 1px solid #233554; padding: 20px; text-align: center;">
+                    <i class="fas fa-video" style="color: #64ffda; font-size: 2.5rem; margin-bottom: 15px;"></i>
+                    <strong style="color: #ffffff; display: block; margin-bottom: 10px;">VCSEL 仿真扫描演示视频</strong>
+                    <p style="color: #8892b0; font-size: 0.85rem; line-height: 1.4; margin: 0 0 20px 0;">
+                        展示随注入电流与孔径变化时，径向载流子、电流剖面的实时演化以及 L-I-V 曲线的热翻转拟合。
+                    </p>
+                    <a class="btn btn-secondary" href="TLaser_VCSEL_Demonstration.mp4" target="_blank" style="padding: 8px 16px; font-size: 0.85rem;">
+                        <i class="fas fa-play"></i> 播放演示视频 (MP4)
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scientific Methodology -->
+        <section class="split-layout">
+            <div class="split-col">
+                <div class="section-header">
+                    <h2>科学建模与基本物理</h2>
+                    <p>引入参数化动态几何输入的 PINN 神经网络模型。</p>
+                </div>
+                <p>TLaser3D 将 <code>Lasers</code> 研究核心的高保真度半导体物理规律集成至实时数字孪生体中。在数据集生成与标定求解中，有源层横截面积 $A_{\text{act}} = w_{\text{active}} \times d_{\text{active}}$ 随脊波导几何变化而自适应缩放，进而动态影响局域载流子注入率与受激辐射跃迁。</p>
+                <p>这使得孪生体能实时、无网格重新编译地评估包含空间烧孔效应在内的半导体内部多物理特征。</p>
+            </div>
+
+            <div class="split-col">
+                <div class="section-header">
+                    <h2>求解速度与性能</h2>
+                    <p>毫秒级超低延迟，支撑数字孪生参数实时在线校准。</p>
+                </div>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>求解模式</th>
+                            <th>单步耗时</th>
+                            <th>R² 相关度精度</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Elmer 二维有限元 FEM 求解器</td>
+                            <td>12 - 25 秒</td>
+                            <td>1.000 (标准参考源)</td>
+                        </tr>
+                        <tr>
+                            <td>Quasi-3D 谐振腔打靶法数值求解</td>
+                            <td>1.2 - 2.8 秒</td>
+                            <td>1.000 (标准参考源)</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #64ffda; font-weight: bold;">TLaser3D PINN 物理信息代理模型</td>
+                            <td style="color: #64ffda; font-weight: bold;">待基准验证</td>
+                            <td style="color: #64ffda; font-weight: bold;">独立留出验证待完成</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="nav-section" id="device-model-release">
+            <div class="section-header">
+                <h2>共享器件模型与新版用户手册</h2>
+                <p>本地脊形器件版本 · 更新日期：2026-10-09</p>
+            </div>
+            <div class="highlight-box">
+                <p>在固定脊形模板中设置腔长、等效有源区宽厚、端面、电流和温度。标注尺寸的俯视图与横截面共享带版本号的配置，支持 JSON 保存与加载。</p>
+                <p>预测可选标称七输入 PINN 或物理模拟器。标定保持几何固定，比较原始与估计参数及 LIV 曲线。应用已接受的拟合常数会改变模拟预测，标称 PINN 仍保持标称。</p>
+                <p>标定需要已知有源区电流和匹配的器件元数据。DFB/EML 物理与几何逆向识别仍待扩展。计算在本机运行，网页用于展示与说明。</p>
+                <p><a href="TLaser3D_User_Guide_CN.html">TLaser3D 用户指南</a></p>
+            </div>
+        </section>
+
+        <section class="nav-section" id="application-access"><div class="section-header"><h2>应用访问与启动</h2></div><div class="highlight-box"><p>源代码与应用在私有仓库中维护，不提供公开源码下载或克隆链接。获授权用户使用提供的本地启动器。</p><pre><code>.
+un_tlaser3d.ps1
+# http://127.0.0.1:8501</code></pre></div></section>
+<!-- Back to Portfolio and Action Buttons Link at Bottom -->
+        <div style="text-align: center; margin: 50px 0 40px 0; border-top: 1px solid #233554; padding-top: 30px;">
+            <div class="action-buttons" style="margin-bottom: 25px;">
+                <a class="btn btn-primary" href="TLaser_CN.html">TLaser3D 项目总览</a>
+            </div>
+            <a class="back-link" href="index.html" style="font-size: 1.1rem; font-weight: bold; color: #64ffda; text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> 返回主页作品集
+            </a>
+        </div>
+
+        <!-- Footer Service Info -->
+        <footer style="border-top: 1px solid #233554; padding-top: 30px; text-align: center; color: #8892b0; font-size: 0.9rem;">
+            <p>TLaser3D 项目由<strong>万振文</strong>设计与开发。</p>
+            <p>商务合作与定制开发联系邮箱：<a href="mailto:aw4wzw@gmail.com" style="color: #64ffda; font-weight: bold;">aw4wzw@gmail.com</a></p>
+            <div style="margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; background-color: #112240; padding: 6px 16px; border-radius: 20px; border: 1px solid #233554;">
+                <span style="font-size: 0.8rem; color: #8892b0;"><i class="fas fa-eye" style="color: #64ffda; margin-right: 4px;"></i> 页面访问量：</span>
+                <img src="https://hits.dwyl.com/zhenwenwan/Pages/TLaser3D.svg" alt="Views" style="height: 20px; vertical-align: middle;"/>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Interactive Navigation Tab Script -->
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            // Skip step-content containers to avoid tab collisions
+            for (i = 0; i < tabcontent.length; i++) {
+                if (!tabcontent[i].classList.contains("step-content")) {
+                    tabcontent[i].classList.remove("active");
+                }
+            }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        function openStep(evt, stepId) {
+            var i, stepcontent, steplinks;
+            stepcontent = document.getElementsByClassName("step-content");
+            for (i = 0; i < stepcontent.length; i++) {
+                stepcontent[i].classList.remove("active");
+                stepcontent[i].style.display = "none";
+            }
+            steplinks = document.getElementsByClassName("step-node");
+            for (i = 0; i < steplinks.length; i++) {
+                steplinks[i].classList.remove("active");
+            }
+            document.getElementById(stepId).classList.add("active");
+            document.getElementById(stepId).style.display = "flex";
+            evt.currentTarget.classList.add("active");
+        }
+    </script>
+</body>
+</html>

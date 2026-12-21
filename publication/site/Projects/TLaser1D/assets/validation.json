@@ -1,0 +1,29 @@
+{
+  "model": "Five-layer effective homojunction laser",
+  "domain": {
+    "internal_loss_m1": [
+      900,
+      1100
+    ]
+  },
+  "split": {
+    "train": 9,
+    "validation": 4,
+    "independent_test": 4
+  },
+  "validation": {
+    "current_rms": 6.370341328944246e-05,
+    "current_max": 8.068465246910696e-05,
+    "power_rms": 0.00012545155713018018,
+    "power_max": 0.0003806090574902986
+  },
+  "independent_test": {
+    "current_rms": 0.0001116284509666164,
+    "current_max": 0.00016369050855465957,
+    "power_rms": 0.000335813890284208,
+    "power_max": 0.0010321157583399296
+  },
+  "calibration_loss_error_m1": 0.007561727645907013,
+  "best_inverse_score": 0.0002909429463095711,
+  "scope": "Numerical prototype; no measured-device validation. Relative denominator floors: 1e-9 A and 1e-8 W."
+}

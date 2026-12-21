@@ -3,7 +3,6 @@ from copy import deepcopy
 from pathlib import Path
 import numpy as np
 from .config import FEATURES, validate, fingerprint, config_id
-from .physics import solve_curve
 from .store import write_json
 
 
@@ -35,6 +34,7 @@ def case_at(base, domain, unit):
 
 
 def generate(base, domain, output, train_count=9, validation_count=4, test_count=4, seed=621, progress=None):
+    from .physics import solve_curve
     base=validate(base)
     domain=validate_domain(base,domain)
     if any(type(n) is not int or not 2 <= n <= 200 for n in (train_count,validation_count,test_count)):

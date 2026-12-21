@@ -1,3 +1,4 @@
 *.mp4 filter=lfs diff=lfs merge=lfs -text
+*.pdf binary
 tlaser1d/results/** linguist-generated=true
 publication/*.html linguist-generated=true

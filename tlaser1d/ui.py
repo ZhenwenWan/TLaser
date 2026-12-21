@@ -10,8 +10,6 @@ import pandas as pd
 import altair as alt
 import streamlit as st
 from .config import default_config, validate, dumps, config_id, FEATURES, fingerprint
-from .physics import solve_curve
-from .native.electrothermal import ConvergenceError
 from .store import WORKSPACE, write_json, save_run, history
 from .exports import curve_csv, profile_csv, html_report
 
@@ -25,7 +23,7 @@ def read_json(path,stamp):
 
 @st.cache_resource(max_entries=4)
 def read_model(path,stamp):
-    from .pinn import load
+    from .inference import load
     return load(path)
 
 
@@ -39,6 +37,15 @@ def fresh_folder(kind):
     return path
 
 
+def active_model():
+    """Load numeric inference only when a model workspace actually needs it."""
+    if "laser1d_model" not in st.session_state and (ROOT/"results/pinn/model.zip").exists():
+        path=ROOT/"results/pinn/model.zip"
+        st.session_state.laser1d_model=read_model(str(path),path.stat().st_mtime_ns)
+        st.session_state.laser1d_model_path=str(path)
+    return st.session_state.get("laser1d_model")
+
+
 def main():
     st.set_page_config(page_title="TLaser1D",page_icon=":material/flare:",layout="wide")
     lang=st.sidebar.selectbox("Language / 语言",["EN","CN"],key="laser1d_language")
@@ -50,13 +57,6 @@ def main():
     st.session_state.setdefault("laser1d_config",default_config())
     st.session_state.setdefault("laser1d_config_revision",0)
     st.session_state.setdefault("laser1d_dataset",str(ROOT/"results/dataset"))
-    if "laser1d_model" not in st.session_state and (ROOT/"results/pinn/model.zip").exists():
-        path=ROOT/"results/pinn/model.zip"
-        try:
-            st.session_state.laser1d_model=read_model(str(path),path.stat().st_mtime_ns)
-            st.session_state.laser1d_model_path=str(path)
-        except (ValueError,KeyError,zipfile.BadZipFile) as e:
-            st.warning(t("Delivered model could not be loaded: ","内置模型无法加载：")+str(e))
     c=st.session_state.laser1d_config
     with st.expander(t("Device configuration · five-layer stack", "器件配置 · 五层结构")):
         revision=st.session_state.laser1d_config_revision
@@ -119,7 +119,7 @@ def main():
             calibrator(c,t)
         else:
             inverse(c,t)
-    except (ValueError,TypeError,KeyError,OSError,ConvergenceError,zipfile.BadZipFile) as e:
+    except (ValueError,TypeError,KeyError,OSError,RuntimeError,zipfile.BadZipFile) as e:
         st.error(t("Workflow stopped: ","工作流已停止：")+str(e))
     with st.expander(t("Model scope and release evidence", "模型适用范围与发布验证")):
         st.write(t("One-dimensional finite-volume Poisson, electron/hole drift-diffusion and steady heat, a transverse TE0 eigenmode, and a lumped cavity photon balance. The stack has independent layer thickness, doping, index and thermal conductivity. Carrier transport uses one common effective direct-gap material.",
@@ -186,7 +186,7 @@ def simulator(c,t):
         with st.status(t("Solving five-layer device", "正在求解五层器件"),expanded=True) as status:
             reason=None
             if engine=="PINN":
-                model=st.session_state.get("laser1d_model")
+                model=active_model()
                 reason=model.guard(c) if model else "No active model"
                 if reason is None:
                     try:
@@ -194,6 +194,7 @@ def simulator(c,t):
                     except ValueError as e:
                         reason=str(e)
             if engine=="Physics" or reason:
+                from .physics import solve_curve
                 if reason:
                     st.warning(t("Falling back to physics: ","回退到物理模拟：")+reason)
                 result=solve_curve(c,st.write)
@@ -221,11 +222,11 @@ def simulator(c,t):
 
 def surrogate(c,t):
     from .dataset import generate
-    from .pinn import train,load
+    from .inference import load
     st.subheader(t("PINN surrogate", "PINN 代理模型"))
     st.write(t("Generate whole-device train/validation/test splits. Train a neural field decoder with the native finite-volume residual, boundary and cavity photon losses. Predictions require independent current/power gates and exact fixed-input compatibility.",
         "按完整器件划分训练、验证、测试集，利用原生有限体积残差、边界及腔光子平衡训练神经场解码器。预测必须通过独立电流/光功率门限，并严格匹配固定输入。"))
-    model=st.session_state.get("laser1d_model")
+    model=active_model()
     if model:
         (st.success if model.meta["accepted"] else st.warning)(t("Active model passed held-out gates", "当前模型已通过留出验证门限") if model.meta["accepted"] else t("Model rejected; physics fallback remains active", "模型未通过验证，将使用物理模拟"))
         st.json({k:model.meta[k] for k in ["domain","split_counts","validation","independent_test","field_status"]},expanded=False)
@@ -239,7 +240,7 @@ def surrogate(c,t):
     if st.button(t("Load model", "加载模型"),disabled=upload is None):
         model=load(upload.getvalue())
         folder=fresh_folder("models")
-        from .pinn import save
+        from .inference import save
         path=save(model,folder)
         st.session_state.laser1d_model=model
         st.session_state.laser1d_model_path=str(path)
@@ -262,6 +263,7 @@ def surrogate(c,t):
         physics=st.slider(t("Native physics steps", "原生物理约束步数"),6,120,30,6)
         submitted=st.form_submit_button(t("Generate dataset and train", "生成数据集并训练"),type="primary")
     if submitted:
+        from .pinn import train
         folder=fresh_folder("datasets")
         with st.status(t("Generating independent device curves", "正在生成独立器件曲线"),expanded=True) as status:
             generate(c,domain,folder,ntrain,nval,ntest,progress=st.write)
@@ -282,7 +284,7 @@ def surrogate(c,t):
 def calibrator(c,t):
     from .calibrator import parse_measurement,synthetic_measurement,fit
     st.subheader(t("Calibrator", "参数标定"))
-    model=st.session_state.get("laser1d_model")
+    model=active_model()
     if not model or model.guard(c):
         st.info(t("Load an accepted model and a device inside its trained domain to calibrate.", "标定需要已通过验证的模型，以及位于训练域内的匹配器件。"))
         return
@@ -341,7 +343,7 @@ def calibrator(c,t):
 def inverse(c,t):
     from .inverse import create,step,target_from_curve,validate_target
     st.subheader(t("Inverse designer", "逆向设计"))
-    model=st.session_state.get("laser1d_model")
+    model=active_model()
     if not model or model.guard(c):
         st.info(t("Inverse design requires an accepted model and matching fixed inputs.", "逆向设计需要已通过验证的模型，以及匹配的固定输入。"))
         return
