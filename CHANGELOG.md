@@ -4,6 +4,20 @@ All notable changes to the **TLaser** digital twin platform will be documented i
 
 ---
 
+## 2026-12-21 — TLaser3D / TLaser1D dual-app release
+
+* Rename the existing coupled 1D–2D app to TLaser3D; keep legacy app.py / launcher aliases.
+* Add standalone TLaser1D: five-layer DD/Poisson/heat, transverse TE0 eigenmode and
+  a monolithic cavity photon balance. Vendor APD numerical kernels with source hashes.
+* Add bilingual simulation, discrete PINN training, bounded LIV calibration and
+  persistent simulator-in-the-loop inverse campaigns, with atomic artifact storage.
+* Deliver whole-device train/validation/test data, an accepted narrow-domain model,
+  an explicitly rejected wider trial, synthetic calibration and three verified experiments.
+* Add two app launchers/ports, a complete release audit, independent numerical tests,
+  bilingual UI regression and CI. Keep calibration tests from overwriting shipped artifacts.
+* Update repository guides and six English/Chinese Pages sources with explicit model scope.
+
+
 ## 2026-10-25 — CAD sections and graded meshes
 
 * Configure 2D cuts by a point and plane-normal direction through the current CAD.

@@ -71,5 +71,5 @@ class TetraTests(unittest.TestCase):
         self.assertFalse(app.exception)
         app.slider(key='tetra_cut').set_value(50).run()
         self.assertFalse(app.exception)
-        app.selectbox(key='tetra_part').set_value(4).run()
+        app.multiselect(key='tetra_visible_parts').set_value([4]).run()
         self.assertFalse(app.exception)

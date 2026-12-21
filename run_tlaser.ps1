@@ -1,12 +1,15 @@
 # Update this checkout safely, prepare the viewer, and launch the local app.
 param(
-    [ValidateRange(1, 65535)][int]$Port = 8501,
+    [ValidateSet('TLaser3D', 'TLaser1D')][string]$App = 'TLaser3D',
+    [ValidateRange(0, 65535)][int]$Port = 0,
     [switch]$SkipUpdate,
     [switch]$CheckOnly,
     [switch]$UpdateOnly
 )
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
+if ($Port -eq 0) { $Port = if ($App -eq 'TLaser1D') { 8502 } else { 8501 } }
+$entryPoint = if ($App -eq 'TLaser1D') { 'app_tlaser1d.py' } else { 'app_tlaser3d.py' }
 
 if (-not $SkipUpdate) {
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
@@ -34,7 +37,7 @@ if (-not $SkipUpdate) {
                 if ($after -ne $before) {
                     # Start the newly downloaded launcher rather than continuing old code in memory.
                     $shellPath = (Get-Process -Id $PID).Path
-                    $nextArgs = @('-NoProfile', '-File', $PSCommandPath, '-Port', $Port, '-SkipUpdate')
+                    $nextArgs = @('-NoProfile', '-File', $PSCommandPath, '-App', $App, '-Port', $Port, '-SkipUpdate')
                     if ($CheckOnly) { $nextArgs += '-CheckOnly' }
                     if ($UpdateOnly) { $nextArgs += '-UpdateOnly' }
                     & $shellPath @nextArgs
@@ -44,7 +47,7 @@ if (-not $SkipUpdate) {
         }
     }
 }
-Write-Host "TLaser folder: $PSScriptRoot"
+Write-Host "$App folder: $PSScriptRoot"
 if (Get-Command git -ErrorAction SilentlyContinue) {
     $revision = & git rev-parse --short HEAD 2>$null
     Write-Host "TLaser revision: $revision"
@@ -52,6 +55,8 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 if ($UpdateOnly) { exit 0 }
 
 function Start-TLaser([string]$Python, [switch]$Bundled) {
+    & $Python -c "import numpy, scipy, streamlit, torch"
+    if ($LASTEXITCODE -ne 0) { throw 'Required dependencies are missing. Install requirements.txt in a working Python environment.' }
     & $Python -c "import importlib.util,sys; sys.exit(importlib.util.find_spec('plotly') is None)"
     if ($LASTEXITCODE -ne 0) {
         Write-Host 'Installing the 3D viewer dependency (Plotly)...'
@@ -62,15 +67,19 @@ function Start-TLaser([string]$Python, [switch]$Bundled) {
         }
         if ($LASTEXITCODE -ne 0) { throw 'The 3D viewer dependency could not be installed. Check your connection and retry.' }
     }
-    & $Python -c "from device_geometry import geometry_3d; from device_model import default_config; f=geometry_3d(default_config()); assert len(f.data) == 30; print('3D viewer ready: Lasers 15-part geometry')"
-    if ($LASTEXITCODE -ne 0) { throw '3D geometry validation failed. Check that this checkout includes assets/lasers_geometry.json and its dependencies.' }
+    if ($App -eq 'TLaser3D') {
+        & $Python -c "from device_geometry import geometry_3d; from device_model import default_config; f=geometry_3d(default_config()); assert len(f.data) == 30; print('TLaser3D ready: Lasers 15-part geometry')"
+    } else {
+        & $Python -c "from tlaser1d.config import default_config,validate; from tlaser1d.physics import optical_mode; c=validate(default_config()); m=optical_mode(c); print('TLaser1D ready: five layers, TE0 confinement =',round(m['confinement'],4))"
+    }
+    if ($LASTEXITCODE -ne 0) { throw "$App validation failed. Check this checkout and its dependencies." }
     if ($CheckOnly) { exit 0 }
     $listener = Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue
     if ($listener) {
         throw "Port $Port is already running another app. Stop its PowerShell session with Ctrl+C, then retry. Or run .\run_tlaser.ps1 -Port $($Port + 1)."
     }
     Write-Host "Open http://127.0.0.1:$Port and keep this window running."
-    & $Python -m streamlit run app.py --server.port $Port --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
+    & $Python -m streamlit run $entryPoint --server.port $Port --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
     exit $LASTEXITCODE
 }
 
@@ -89,4 +98,8 @@ if ((Test-Path -LiteralPath $bundledPython) -and (Test-Path -LiteralPath $instal
     $env:PYTHONPATH = $installedPackages
     Start-TLaser $bundledPython -Bundled
 }
-throw 'Create a working .venv, install requirements.txt, then run python -m streamlit run app.py.'
+if (Get-Command python -ErrorAction SilentlyContinue) {
+    & python -c 'import streamlit, numpy, scipy, torch' 2>$null
+    if ($LASTEXITCODE -eq 0) { Start-TLaser 'python' }
+}
+throw "Create a working .venv, install requirements.txt, then run python -m streamlit run $entryPoint."

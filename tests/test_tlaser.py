@@ -4,6 +4,7 @@ Automated unit test suite for TLaser components.
 """
 
 import unittest
+import tempfile
 import sys
 import os
 import json
@@ -22,6 +23,11 @@ from pinn_surrogate import PINNSurrogate
 import calibrate
 
 class TestTLaser(unittest.TestCase):
+
+    def setUp(self):
+        self.output = tempfile.TemporaryDirectory()
+        self.addCleanup(self.output.cleanup)
+        self.output_dir = Path(self.output.name)
 
     def test_simulator_smoke(self):
         """
@@ -98,7 +104,7 @@ class TestTLaser(unittest.TestCase):
         """
         Ensure calibration successfully converges with mock data.
         """
-        out_dir = ROOT_DIR / "data" / "smoke_test"
+        out_dir = self.output_dir
         out_dir.mkdir(parents=True, exist_ok=True)
         cal = calibrate.run_calibration(data_file=None, output_dir=out_dir, smoke_test=True)
         self.assertIn("alpha_i", cal)
@@ -110,7 +116,7 @@ class TestTLaser(unittest.TestCase):
         """
         Verify CSV/JSON monitored data readers load and handle data robustly.
         """
-        out_dir = ROOT_DIR / "data" / "smoke_test"
+        out_dir = self.output_dir
         out_dir.mkdir(parents=True, exist_ok=True)
         temp_json = out_dir / "temp_test_monitored.json"
         temp_csv = out_dir / "temp_test_monitored.csv"
@@ -146,11 +152,10 @@ class TestTLaser(unittest.TestCase):
         """
         Check that Streamlit app components can be imported successfully.
         """
-        try:
-            import app
-            self.assertTrue(True)
-        except Exception as e:
-            self.fail(f"Streamlit app components failed to import: {e}")
+        from streamlit.testing.v1 import AppTest
+        app = AppTest.from_file(str(ROOT_DIR / "app.py"), default_timeout=120).run()
+        self.assertFalse(app.exception, [e.message for e in app.exception])
+        self.assertEqual(app.title[0].value, "TLaser3D")
 
     def test_vcsel_simulator(self):
         """
@@ -189,7 +194,7 @@ class TestTLaser(unittest.TestCase):
         self.assertIn("Array length mismatch", err)
         
         # Test calibration convergence on valid fixture
-        res = run_vcsel_calibration(data_file=str(valid_json), output_dir=ROOT_DIR / "data" / "smoke_test", smoke_test=True)
+        res = run_vcsel_calibration(data_file=str(valid_json), output_dir=self.output_dir, smoke_test=True)
         self.assertIn("calibrated_values", res)
         self.assertIn("R_th_K_W", res["calibrated_values"])
 

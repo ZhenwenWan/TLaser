@@ -1,0 +1,260 @@
+{
+  "format": 1,
+  "app": "TLaser1D",
+  "kind": "discrete_PINN",
+  "base_config": {
+    "schema_version": 1,
+    "app": "TLaser1D",
+    "layers": [
+      {
+        "role": "n-cladding",
+        "thickness_um": 1.0,
+        "donor_cm3": 5e+17,
+        "acceptor_cm3": 0.0,
+        "index": 3.17,
+        "kappa_W_mK": 68.0
+      },
+      {
+        "role": "n-waveguide",
+        "thickness_um": 0.15,
+        "donor_cm3": 1e+17,
+        "acceptor_cm3": 0.0,
+        "index": 3.4,
+        "kappa_W_mK": 20.0
+      },
+      {
+        "role": "active",
+        "thickness_um": 0.1,
+        "donor_cm3": 0.0,
+        "acceptor_cm3": 0.0,
+        "index": 3.55,
+        "kappa_W_mK": 10.0
+      },
+      {
+        "role": "p-waveguide",
+        "thickness_um": 0.15,
+        "donor_cm3": 0.0,
+        "acceptor_cm3": 1e+17,
+        "index": 3.4,
+        "kappa_W_mK": 20.0
+      },
+      {
+        "role": "p-cladding",
+        "thickness_um": 1.0,
+        "donor_cm3": 0.0,
+        "acceptor_cm3": 5e+17,
+        "index": 3.17,
+        "kappa_W_mK": 68.0
+      }
+    ],
+    "cavity_length_um": 300.0,
+    "ridge_width_um": 3.0,
+    "rear_reflectivity": 0.9,
+    "front_reflectivity": 0.3,
+    "wavelength_nm": 1550.0,
+    "ambient_K": 300.0,
+    "voltages_V": [
+      0.0,
+      0.2,
+      0.4,
+      0.55,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9
+    ],
+    "cells_per_layer": 16,
+    "isothermal": false,
+    "thermal_resistance_K_W": 30.0,
+    "internal_loss_m1": 1000.0,
+    "gain_m1": 12000.0,
+    "transparency_m3": 1e+23,
+    "group_index": 3.6,
+    "beta": 0.0001,
+    "tau_s": 2e-09,
+    "B_m3_s": 1e-16,
+    "C_m6_s": 3e-41,
+    "intrinsic_m3": 1e+18,
+    "electron_mobility_m2_Vs": 0.1,
+    "hole_mobility_m2_Vs": 0.015
+  },
+  "domain": {
+    "internal_loss_m1": [
+      900.0,
+      1100.0
+    ]
+  },
+  "solver_fingerprint": "f0024b42d1f44001a7d9e635c12a66289c8c67172b57a7a941febdb6d92aa240",
+  "nv": 10,
+  "state_size": 325,
+  "width": 32,
+  "power_coefficient": 8.893641664443656e-24,
+  "accepted": true,
+  "limits": {
+    "current_rms": 0.02,
+    "current_max": 0.05,
+    "power_rms": 0.05,
+    "power_max": 0.1
+  },
+  "floors": {
+    "current_A": 1e-09,
+    "power_W": 1e-08
+  },
+  "split_counts": {
+    "train": 12,
+    "validation": 4,
+    "test": 4
+  },
+  "training_ids": [
+    "efdec71ecb86c3f84ed420441daba7c928bbcfb6a0770fc2f9b9673e1084528a",
+    "22d16f900affe3971c412614a590e097057cdb4fb1054afacb658dd4a337f1c0",
+    "82cad75cffee20850839b866e6e2787086f050b4660c732fa699254412021ce3",
+    "12d9f796c00a9dea932de6b3da29890f71a68dbd3d7f00c842c533e50e9ed76d",
+    "e862e95b5151c92974cd3462301d11c3e3a656c390c94ed00544c10037b5a28b",
+    "f447d260891a06985f74270d85356157ee74e10b154b0ece1d6e30d792d834a4",
+    "cc9cb4883cb062c485e7be9235814da98bb9444e2d3ab2690459802f67251fd5",
+    "06feff72596a5eb517f9d89b68e9bc4cdc5424189f35f9169ebc3eff764dfc59",
+    "ac360871cd45135b9d7b17747e9554bbffe388cedb271d36eb361a7dc236ee3c",
+    "da29f2845bec5a621eb3273f8b26d17bf25fa21e077360e3be4233c20223b5bd",
+    "af594346c1d30aa93782ca867abca138a4275689e2fe1fb6f33ad62fce5d4e35",
+    "52a85e642015f304ee188c68e301df07216a7b24d7f0ee5d6ccf4663b015d498"
+  ],
+  "physics_steps": 12,
+  "epochs": 300,
+  "training_history": [
+    {
+      "step": 0,
+      "data": 1.3238392134630432e-05,
+      "native_physics": 1.1322175962015196e-10
+    },
+    {
+      "step": 1,
+      "data": 1.4201244420342217e-05,
+      "native_physics": 3.497067720442657e-10
+    },
+    {
+      "step": 2,
+      "data": 1.0101949820985163e-05,
+      "native_physics": 2.0704173650468697e-10
+    },
+    {
+      "step": 3,
+      "data": 1.0996403832717491e-05,
+      "native_physics": 1.9447084580854805e-10
+    },
+    {
+      "step": 4,
+      "data": 1.2159996551131197e-05,
+      "native_physics": 8.30072049435401e-10
+    },
+    {
+      "step": 5,
+      "data": 1.1514580267369567e-05,
+      "native_physics": 5.369290559268455e-10
+    },
+    {
+      "step": 6,
+      "data": 1.0519191469422247e-05,
+      "native_physics": 1.7248270280329976e-11
+    },
+    {
+      "step": 7,
+      "data": 1.0242879612833063e-05,
+      "native_physics": 2.2260411479110104e-11
+    },
+    {
+      "step": 8,
+      "data": 1.0518244517723521e-05,
+      "native_physics": 3.4380759718823994e-10
+    },
+    {
+      "step": 9,
+      "data": 1.0615884266240115e-05,
+      "native_physics": 3.4075098902689305e-10
+    },
+    {
+      "step": 10,
+      "data": 1.0279357137574132e-05,
+      "native_physics": 1.3709975752977874e-10
+    },
+    {
+      "step": 11,
+      "data": 9.820562461481354e-06,
+      "native_physics": 2.137377875261003e-13
+    }
+  ],
+  "field_status": "Approximate neural fields; not Newton-converged. No measured-device accuracy claim.",
+  "method": "Quartic trend + two-tanh-layer neural POD decoder; native sparse DD/Poisson/heat/photon Jacobian backpropagation",
+  "validation": {
+    "devices": [
+      {
+        "current_rms": 3.8527853470535746e-05,
+        "current_max": 8.13504816819595e-05,
+        "power_rms": 1.6678179748483335e-05,
+        "power_max": 5.224967755174623e-05
+      },
+      {
+        "current_rms": 2.9586687796858243e-05,
+        "current_max": 5.13019718430891e-05,
+        "power_rms": 1.7033312432276462e-05,
+        "power_max": 5.1265348164479165e-05
+      },
+      {
+        "current_rms": 6.771250063979642e-05,
+        "current_max": 0.00016910118528376409,
+        "power_rms": 0.00012150827591034527,
+        "power_max": 0.00038367023799352004
+      },
+      {
+        "current_rms": 2.877822208359889e-05,
+        "current_max": 5.669388486338826e-05,
+        "power_rms": 3.007954648048042e-05,
+        "power_max": 9.073545243440883e-05
+      }
+    ],
+    "worst": {
+      "current_rms": 6.771250063979642e-05,
+      "current_max": 0.00016910118528376409,
+      "power_rms": 0.00012150827591034527,
+      "power_max": 0.00038367023799352004
+    },
+    "passed": true
+  },
+  "independent_test": {
+    "devices": [
+      {
+        "current_rms": 4.2729103817241435e-05,
+        "current_max": 9.72939832863764e-05,
+        "power_rms": 2.184970831521325e-05,
+        "power_max": 6.888335793698963e-05
+      },
+      {
+        "current_rms": 5.1855583849210336e-05,
+        "current_max": 0.0001209524501369148,
+        "power_rms": 0.0001229606068261191,
+        "power_max": 0.00037444470931092443
+      },
+      {
+        "current_rms": 7.042139426718914e-05,
+        "current_max": 0.00016568088409162746,
+        "power_rms": 5.18936085254469e-05,
+        "power_max": 0.00015924272951377893
+      },
+      {
+        "current_rms": 5.913732019358073e-05,
+        "current_max": 0.00013710439412046343,
+        "power_rms": 0.00010522304308090795,
+        "power_max": 0.0003302547185552124
+      }
+    ],
+    "worst": {
+      "current_rms": 7.042139426718914e-05,
+      "current_max": 0.00016568088409162746,
+      "power_rms": 0.0001229606068261191,
+      "power_max": 0.00037444470931092443
+    },
+    "passed": true
+  }
+}

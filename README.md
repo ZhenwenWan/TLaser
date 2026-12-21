@@ -1,4 +1,96 @@
-# TLaser - Real-Time Digital Twin & Parameter Calibration Diode Laser Platform
+# TLaser: TLaser3D and TLaser1D
+
+TLaser now contains **two separate web apps**. The established quasi-3D
+(longitudinal 1D + transverse 2D) app is **TLaser3D**. The new **TLaser1D**
+app uses a five-layer 1D semiconductor laser model and follows APD/PDetector's
+Simulator → PINN surrogate → Calibrator → Inverse designer workflow.
+
+| App | Physics | Launcher | Default address |
+| --- | --- | --- | --- |
+| [TLaser3D](Doc/TLaser3D.md) | Existing coupled longitudinal 1D/transverse 2D | `run_tlaser3d.ps1` | http://127.0.0.1:8501 |
+| [TLaser1D](tlaser1d/README.md) | Five-layer DD/Poisson/heat + transverse TE0 + lumped photon balance | `run_tlaser1d.ps1` | http://127.0.0.1:8502 |
+
+Both apps can run simultaneously. The legacy `app.py` and `run_tlaser.ps1`
+remain aliases for TLaser3D. A 3D geometry view does not imply a full 3D PDE solve.
+
+## Install and launch
+
+Python 3.12 is the tested interpreter. From a fresh checkout:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+.\run_tlaser3d.ps1
+# In a second terminal:
+.\run_tlaser1d.ps1
+```
+
+Cross-platform launch commands:
+
+```console
+python -m streamlit run app_tlaser3d.py --server.port 8501
+python -m streamlit run app_tlaser1d.py --server.port 8502
+```
+
+The PowerShell launchers probe the project environment and support the existing
+local bundled-runtime fallback. `-SkipUpdate -CheckOnly` checks readiness without
+starting a server; `-Port` selects another port. Ctrl+C stops the selected server.
+An occupied port is rejected. Local edits are preserved by the optional updater.
+
+## TLaser1D
+
+Edit n-cladding, n-waveguide, active, p-waveguide and p-cladding layers; save/load
+the complete versioned JSON case. Inspect voltage-selectable potential, carriers,
+temperature and optical mode, and export LIV/profile CSV, JSON and HTML reports.
+Train a guarded discrete PINN using native sparse finite-volume residual derivatives,
+fit selected unknown options to LIV with a simulator recheck, and run independent
+simulator experiments with gated feedback updates. English and Chinese interfaces
+use the same backend. Local artifacts are isolated in `runs/tlaser1d/`.
+
+Delivered evidence includes 9 training, 4 validation and 4 independent test devices,
+the accepted model, a synthetic calibration and a three-experiment inverse campaign.
+The shipped PINN varies **only internal loss from 900 to 1100 m⁻¹**; all other
+inputs must match its case. A wider trial failed the near-threshold power gate
+and remains rejected. Out-of-domain/stale predictions fall back to physics.
+
+This is an effective common-material five-layer model: no heterojunction band
+offsets, quantum wells, longitudinal hole burning or measured-device validation.
+Neural fields are approximations, not Newton-converged simulator fields. Bounded
+search and local uncertainty do not prove global optimality or parameter uniqueness.
+See the [English app guide](tlaser1d/README.md), [中文说明](Doc/TLaser1D_CN.md),
+[source provenance](tlaser1d/PROVENANCE.md) and [acceptance evidence](tlaser1d/results/acceptance.json).
+
+## Release checks and publication
+
+```console
+python verify_release.py
+python -m tlaser1d validate
+```
+
+`verify_release.py` runs repository regressions, bilingual app checks and the
+delivered numerical/model/workflow audit. It writes logs to `runs/release_check/`.
+The numerical checks include an exact heated resistor, native Jacobian/autograd
+derivatives, equilibrium contacts, current/heat/photon balance and mesh refinement.
+CI runs the same command. Optional external Lasers/Elmer/Gmsh spatial jobs are
+not bundled; their existing evidence and runtime requirements remain explicit.
+See the [dual-app release report](validation/dual_app_release/README.md) for the
+saved test log, numerical results, portability checks and release scope.
+
+The bilingual project and app pages are maintained under [publication/](publication/)
+for the [Pages repository](https://github.com/ZhenwenWan/Pages).
+GitHub Pages is the presentation/documentation surface; computation runs locally.
+The project page is [TLaser](https://zhenwenwan.github.io/Pages/TLaser.html), with
+separate TLaser3D and TLaser1D pages. Rebuild the six pages with
+`python publication/build_pages.py` after passing the evidence audit.
+
+## TLaser3D technical background and existing workflows
+
+The following existing documentation concerns TLaser3D. Earlier uses of the project
+name TLaser in its guides refer to that app. Its saved configurations and model
+formats are retained, independently of TLaser1D's new five-layer schema.
+
+
 
 See the [development changelog](CHANGELOG.md) for the latest implemented features,
 validation results, and remaining engineering work, and the
@@ -74,7 +166,7 @@ field simulation; PINN dataset generation uses the built-in longitudinal solver.
 
 ## 2. Installation & Quickstart
 
-### Open the latest 3D revision on Windows
+### Open TLaser3D on Windows
 
 Stop any older TLaser server with `Ctrl+C` in its PowerShell window. If you are
 using an older checkout, update its launcher once:
@@ -144,7 +236,7 @@ python calibration/calibrate.py
 ### Step 4: Streamlit Dashboard App
 Launch the interactive bilingual control dashboard:
 ```powershell
-python -m streamlit run app.py
+python -m streamlit run app_tlaser3d.py
 ```
 Open your browser at `http://localhost:8501`.
 
@@ -201,10 +293,10 @@ After aligning input/output scaling factors dynamically to avoid Sigmoid saturat
 
 TLaser includes a separate **VCSEL product extension mode** to demonstrate digital-twin modeling and parameter calibration for Vertical-Cavity Surface-Emitting Lasers.
 
-* **Simulator Core**: Located at [vcsel_simulator.py](file:///C:/Users/aw4wz/Documents/Codex/TLaser/simulator/vcsel_simulator.py). Models 1D radial current crowding, radial spatial hole burning, DBR mirrors, and self-heating thermal rollover.
-* **Proposal & Roadmap**: Detailed in [vcsel_adaptation_plan.md](file:///C:/Users/aw4wz/Documents/Codex/TLaser/Doc/vcsel_adaptation_plan.md).
-* **VCSEL LIV Schema**: Defined at [vcsel_liv_measurement.schema.json](file:///C:/Users/aw4wz/Documents/Codex/TLaser/data/schemas/vcsel_liv_measurement.schema.json).
-* **Demonstration Video**: Recompiled animation showing radial sweeps and thermal rollover is saved at `TLaser_VCSEL_Demonstration.mp4` (generated by [generate_vcsel_animation.py](file:///C:/Users/aw4wz/Documents/Codex/TLaser/generate_vcsel_animation.py)).
+* **Simulator Core**: Located at [vcsel_simulator.py](simulator/vcsel_simulator.py). Models 1D radial current crowding, radial spatial hole burning, DBR mirrors, and self-heating thermal rollover.
+* **Proposal & Roadmap**: Detailed in [vcsel_adaptation_plan.md](Doc/vcsel_adaptation_plan.md).
+* **VCSEL LIV Schema**: Defined at [vcsel_liv_measurement.schema.json](data/schemas/vcsel_liv_measurement.schema.json).
+* **Demonstration Video**: Recompiled animation showing radial sweeps and thermal rollover is saved at `TLaser_VCSEL_Demonstration.mp4` (generated by [generate_vcsel_animation.py](generate_vcsel_animation.py)).
 
 > [!NOTE]
 > **Reduced Physics Demonstration**: The current VCSEL modeling mode and its generated demonstration video are for demonstration purposes (reduced-order rate approximations). High-fidelity engineering deployment requires verification against measured wafer telemetry.
@@ -222,12 +314,4 @@ TLaser connects high-level telecom hardware products to deep physical parameters
 5. **Layer 5: TLaser Digital Twin & Inverse Modeling** - Reverse parameter solver identifying unmeasurable drifts ($R_{\text{th}}$, $R_s$, $\alpha_i$) from LIV test data, updating the simulator to support engineering decisions (reliability diagnostics, layout changes).
 
 ---
-
-## 8. Strategic Industrial Autonomy & Closed-Loop Twins
-
-TLaser is positioned to address key bottlenecks in the telecom optical chip supply chain:
-* **The High-Speed Bottleneck**: In 2025, the global optical transceiver market reached 160 billion RMB. While China is a manufacturing giant for transceivers, core components like high-speed DFB and EML laser chips are still catching up with US/Japan counterparts.
-* **Closed-loop Twin Paradigm**: Modern manufacturing suffers from material variations and process tolerances. General commercial tools like Crosslight PICS3D and Ansys Lumerical are forward solvers. True autonomy requires a closed-loop digital twin that unifies forward modeling and inverse data calibration (analogous to meteorological data assimilation).
-* **Open Partnership**: TLaser's software core (Lasers) and surrogate compiler (PLaser) are fully built. The next phase targets industry partnerships with DFB/EML fabs and testing facilities to ingest real experimental data.
-
 

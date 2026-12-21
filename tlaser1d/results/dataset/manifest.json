@@ -1,0 +1,230 @@
+{
+  "app": "TLaser1D",
+  "schema_version": 1,
+  "base_config": {
+    "schema_version": 1,
+    "app": "TLaser1D",
+    "layers": [
+      {
+        "role": "n-cladding",
+        "thickness_um": 1.0,
+        "donor_cm3": 5e+17,
+        "acceptor_cm3": 0.0,
+        "index": 3.17,
+        "kappa_W_mK": 68.0
+      },
+      {
+        "role": "n-waveguide",
+        "thickness_um": 0.15,
+        "donor_cm3": 1e+17,
+        "acceptor_cm3": 0.0,
+        "index": 3.4,
+        "kappa_W_mK": 20.0
+      },
+      {
+        "role": "active",
+        "thickness_um": 0.1,
+        "donor_cm3": 0.0,
+        "acceptor_cm3": 0.0,
+        "index": 3.55,
+        "kappa_W_mK": 10.0
+      },
+      {
+        "role": "p-waveguide",
+        "thickness_um": 0.15,
+        "donor_cm3": 0.0,
+        "acceptor_cm3": 1e+17,
+        "index": 3.4,
+        "kappa_W_mK": 20.0
+      },
+      {
+        "role": "p-cladding",
+        "thickness_um": 1.0,
+        "donor_cm3": 0.0,
+        "acceptor_cm3": 5e+17,
+        "index": 3.17,
+        "kappa_W_mK": 68.0
+      }
+    ],
+    "cavity_length_um": 300.0,
+    "ridge_width_um": 3.0,
+    "rear_reflectivity": 0.9,
+    "front_reflectivity": 0.3,
+    "wavelength_nm": 1550.0,
+    "ambient_K": 300.0,
+    "voltages_V": [
+      0.0,
+      0.2,
+      0.4,
+      0.55,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9
+    ],
+    "cells_per_layer": 16,
+    "isothermal": false,
+    "thermal_resistance_K_W": 30.0,
+    "internal_loss_m1": 1000.0,
+    "gain_m1": 12000.0,
+    "transparency_m3": 1e+23,
+    "group_index": 3.6,
+    "beta": 0.0001,
+    "tau_s": 2e-09,
+    "B_m3_s": 1e-16,
+    "C_m6_s": 3e-41,
+    "intrinsic_m3": 1e+18,
+    "electron_mobility_m2_Vs": 0.1,
+    "hole_mobility_m2_Vs": 0.015
+  },
+  "domain": {
+    "internal_loss_m1": [
+      900.0,
+      1100.0
+    ]
+  },
+  "solver_fingerprint": "f0024b42d1f44001a7d9e635c12a66289c8c67172b57a7a941febdb6d92aa240",
+  "seed": 621,
+  "split_unit": "whole device curves",
+  "rows": [
+    {
+      "split": "train",
+      "unit": [
+        0.0
+      ],
+      "config_id": "efdec71ecb86c3f84ed420441daba7c928bbcfb6a0770fc2f9b9673e1084528a",
+      "path": "train_000.json"
+    },
+    {
+      "split": "train",
+      "unit": [
+        0.125
+      ],
+      "config_id": "22d16f900affe3971c412614a590e097057cdb4fb1054afacb658dd4a337f1c0",
+      "path": "train_001.json"
+    },
+    {
+      "split": "train",
+      "unit": [
+        0.25
+      ],
+      "config_id": "82cad75cffee20850839b866e6e2787086f050b4660c732fa699254412021ce3",
+      "path": "train_002.json"
+    },
+    {
+      "split": "train",
+      "unit": [
+        0.375
+      ],
+      "config_id": "12d9f796c00a9dea932de6b3da29890f71a68dbd3d7f00c842c533e50e9ed76d",
+      "path": "train_003.json"
+    },
+    {
+      "split": "train",
+      "unit": [
+        0.5
+      ],
+      "config_id": "e862e95b5151c92974cd3462301d11c3e3a656c390c94ed00544c10037b5a28b",
+      "path": "train_004.json"
+    },
+    {
+      "split": "train",
+      "unit": [
+        0.625
+      ],
+      "config_id": "f447d260891a06985f74270d85356157ee74e10b154b0ece1d6e30d792d834a4",
+      "path": "train_005.json"
+    },
+    {
+      "split": "train",
+      "unit": [
+        0.75
+      ],
+      "config_id": "cc9cb4883cb062c485e7be9235814da98bb9444e2d3ab2690459802f67251fd5",
+      "path": "train_006.json"
+    },
+    {
+      "split": "train",
+      "unit": [
+        0.875
+      ],
+      "config_id": "06feff72596a5eb517f9d89b68e9bc4cdc5424189f35f9169ebc3eff764dfc59",
+      "path": "train_007.json"
+    },
+    {
+      "split": "train",
+      "unit": [
+        1.0
+      ],
+      "config_id": "ac360871cd45135b9d7b17747e9554bbffe388cedb271d36eb361a7dc236ee3c",
+      "path": "train_008.json"
+    },
+    {
+      "split": "validation",
+      "unit": [
+        0.5191360005634822
+      ],
+      "config_id": "bb1436c860fb0c7a1fd03b543bfb96544f2457570db2bd49eec1a82aac8dc11d",
+      "path": "validation_000.json"
+    },
+    {
+      "split": "validation",
+      "unit": [
+        0.4989344400878699
+      ],
+      "config_id": "2d3d39c9fc5a4625da4b7aa4792b9449740d2b523816d95aa33a94037b4ce0ae",
+      "path": "validation_001.json"
+    },
+    {
+      "split": "validation",
+      "unit": [
+        0.9388707291171996
+      ],
+      "config_id": "ee0fc1b588bccd7658ed652f048476b6e91f896db2fb77f115bd7a0f2d28fa3d",
+      "path": "validation_002.json"
+    },
+    {
+      "split": "validation",
+      "unit": [
+        0.38178619726907587
+      ],
+      "config_id": "3aa6dae974018ad89d86f2ca173298e799d1d403886b90e586bd8affc46c1dc9",
+      "path": "validation_003.json"
+    },
+    {
+      "split": "test",
+      "unit": [
+        0.11128925674767182
+      ],
+      "config_id": "96a2547370028f27858b31a99e14534e38a7d099b27f40b4dd30e0901c23cbb9",
+      "path": "test_000.json"
+    },
+    {
+      "split": "test",
+      "unit": [
+        0.34781027992819297
+      ],
+      "config_id": "ef752fb376678a0668baeb9cff25261daf9163e1a4d964edd2b3cf6246c521ef",
+      "path": "test_001.json"
+    },
+    {
+      "split": "test",
+      "unit": [
+        0.8614269910769526
+      ],
+      "config_id": "e3cc5424eeae3014a575ec8830de4927e83f9e71f0c7c0e536f4c679ca468a56",
+      "path": "test_002.json"
+    },
+    {
+      "split": "test",
+      "unit": [
+        0.9633503626323486
+      ],
+      "config_id": "8900292d0bd72a788c568c42856f58078b2b17adf1f91cb5a83939e914ae7434",
+      "path": "test_003.json"
+    }
+  ],
+  "complete": true
+}

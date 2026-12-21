@@ -1,0 +1,107 @@
+{
+  "app": "TLaser1D",
+  "schema_version": 1,
+  "known_config": {
+    "schema_version": 1,
+    "app": "TLaser1D",
+    "layers": [
+      {
+        "role": "n-cladding",
+        "thickness_um": 1.0,
+        "donor_cm3": 5e+17,
+        "acceptor_cm3": 0.0,
+        "index": 3.17,
+        "kappa_W_mK": 68.0
+      },
+      {
+        "role": "n-waveguide",
+        "thickness_um": 0.15,
+        "donor_cm3": 1e+17,
+        "acceptor_cm3": 0.0,
+        "index": 3.4,
+        "kappa_W_mK": 20.0
+      },
+      {
+        "role": "active",
+        "thickness_um": 0.1,
+        "donor_cm3": 0.0,
+        "acceptor_cm3": 0.0,
+        "index": 3.55,
+        "kappa_W_mK": 10.0
+      },
+      {
+        "role": "p-waveguide",
+        "thickness_um": 0.15,
+        "donor_cm3": 0.0,
+        "acceptor_cm3": 1e+17,
+        "index": 3.4,
+        "kappa_W_mK": 20.0
+      },
+      {
+        "role": "p-cladding",
+        "thickness_um": 1.0,
+        "donor_cm3": 0.0,
+        "acceptor_cm3": 5e+17,
+        "index": 3.17,
+        "kappa_W_mK": 68.0
+      }
+    ],
+    "cavity_length_um": 300.0,
+    "ridge_width_um": 3.0,
+    "rear_reflectivity": 0.9,
+    "front_reflectivity": 0.3,
+    "wavelength_nm": 1550.0,
+    "ambient_K": 300.0,
+    "voltages_V": [
+      0.0,
+      0.2,
+      0.4,
+      0.55,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9
+    ],
+    "cells_per_layer": 16,
+    "isothermal": false,
+    "thermal_resistance_K_W": 30.0,
+    "internal_loss_m1": 1000.0,
+    "gain_m1": 12000.0,
+    "transparency_m3": 1e+23,
+    "group_index": 3.6,
+    "beta": 0.0001,
+    "tau_s": 2e-09,
+    "B_m3_s": 1e-16,
+    "C_m6_s": 3e-41,
+    "intrinsic_m3": 1e+18,
+    "electron_mobility_m2_Vs": 0.1,
+    "hole_mobility_m2_Vs": 0.015
+  },
+  "current_A": [
+    -2.8006761382793796e-20,
+    5.0854256244762606e-08,
+    1.0755360734809074e-05,
+    0.001920078355037808,
+    0.042586227464643016,
+    0.12093705644113835,
+    0.21969403414808628,
+    0.3318807022499911,
+    0.45418053762229715,
+    0.5834658483434877
+  ],
+  "optical_power_W": [
+    7.153279566722032e-21,
+    2.3563741064951587e-17,
+    9.600252354738215e-14,
+    7.085968104234961e-11,
+    7.66421490538389e-09,
+    0.0021402592735630674,
+    0.0194989580071272,
+    0.03621726227038597,
+    0.05206015679342287,
+    0.06681011733514998
+  ],
+  "source": "synthetic simulator target; not measured device data"
+}
