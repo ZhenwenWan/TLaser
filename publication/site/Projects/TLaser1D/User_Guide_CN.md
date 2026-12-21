@@ -1,13 +1,25 @@
-# TLaser1D
+# TLaser1D · 用户指南
 
-如需申请应用访问权限或获取安装包，请通过 <aw4wzw@gmail.com> 联系项目作者。收到应用后，打开应用文件夹并按下方启动说明运行。使用期间保持终端开启，按 Ctrl+C 停止服务。
+## 公开下载
 
-## 启动
+从 https://zhenwenwan.github.io/Pages/Downloads/TLaser-Windows-x64-2026.12.21.zip 下载 TLaser-Windows-x64-2026.12.21.zip。应用公开提供，无需账号或申请访问权限。这是 Windows x64 本地网页应用。
 
-```powershell
-.\run_tlaser1d.ps1
-# http://127.0.0.1:8502
-```
+## 首次安装 Python
+
+从 https://www.python.org/downloads/windows/ 安装官方 Python 安装管理器，然后在终端运行 py install 3.12，以安装 64 位 CPython 3.12。已有该版本可跳过。Python 3.13/3.14 和 ARM64 解释器无法加载此 cp312 x64 应用包。
+
+## 解压与安装
+
+将 ZIP 完整解压到可写文件夹，例如 C:\Apps\TLaser。打开解压后的 TLaser 文件夹，双击 Install.cmd。它会创建本地 .venv 并下载 CPU 依赖；首次安装需要网络、数分钟和约 4 GB 可用空间。看到 Installation complete 后即可启动。出错时请查看控制台提示，解决后重新运行 Install.cmd。
+
+## 启动应用
+
+双击 Start_TLaser1D.cmd，浏览器将打开 http://127.0.0.1:8502。保持终端开启，Ctrl+C 停止服务。正常启动使用已安装的本地文件，不下载更新。端口占用时，可在终端运行 Start_TLaser1D.cmd --port 8512。
+
+## 保存与更新
+
+更换安装目录前，请导出配置、模型和结果。更新时将新应用包解压到新文件夹，运行其中的 Install.cmd，再导入已保存数据。不要跨版本复制旧 .venv。上述本地地址由您的计算机提供服务，并非托管的在线仿真服务。
+
 
 ### 模拟器
 
@@ -25,4 +37,4 @@
 
 编辑目标响应与实验任务控件。通过迭代实验跟踪预测与独立复核得分、已接受模型更新、最佳参数及原生响应。
 
-Numerical prototype; no measured-device validation. Relative denominator floors: 1e-9 A and 1e-8 W.
+数值原型，尚无实测器件验证。相对误差分母下限为 1e-9 A 与 1e-8 W。

@@ -1,0 +1,37 @@
+{
+  "application": "TLaser",
+  "compiled": "C:\\Users\\aw4wz\\Documents\\Codex\\TLaser\\tmp\\compiled-tlaser-v1\\application\\app_runtime.cp312-win_amd64.pyd",
+  "checks": [
+    "TLaser1D EN Simulator",
+    "TLaser1D EN PINN surrogate",
+    "TLaser1D EN Calibrator",
+    "TLaser1D EN Inverse designer",
+    "TLaser1D CN Simulator",
+    "TLaser1D CN PINN surrogate",
+    "TLaser1D CN Calibrator",
+    "TLaser1D CN Inverse designer",
+    "TLaser3D default render",
+    "TLaser3D Chinese render",
+    "TLaser3D native longitudinal solve",
+    "TLaser1D fresh native solve",
+    "TLaser1D short training with native autograd"
+  ],
+  "quasi3d": {
+    "P_opt": 0.0027098147339008984,
+    "I_total": 0.11007064499153218,
+    "WPE": 0.01520474640767049
+  },
+  "native_last": {
+    "voltage_V": 0.9,
+    "current_A": 0.5782021015883366,
+    "front_power_W": 0.0632918506994574,
+    "rear_power_W": 0.005538714830329107,
+    "optical_power_W": 0.06883056552978652,
+    "peak_temperature_K": 311.7674039412356,
+    "photons_m3": 7.739300516791424e+21,
+    "status": "converged",
+    "maximum_residual": 1.4836709081506592e-10
+  },
+  "seconds": 41.69821529999899,
+  "passed": true
+}

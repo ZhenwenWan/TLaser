@@ -54,8 +54,8 @@ def device_inputs(c,t):
         stack,optics,transport,sweep=st.tabs([t('Five-layer stack','五层结构'),t('Cavity and optics','谐振腔与光学'),
             t('Transport and heat','输运与热学'),t('Voltage sweep','电压扫描')])
         with stack:
-            table=pd.DataFrame(c['layers'])
-            table['role']=[t(*names) for names in LAYER_NAMES]
+            table=pd.DataFrame([{**layer,'role':t(*names)}
+                for layer,names in zip(c['layers'],LAYER_NAMES)])
             layers=st.data_editor(table,disabled=['role'],hide_index=True,width='stretch',key=f'laser1d_layers_{revision}',
                 column_config={
                     'role':st.column_config.TextColumn(t('Layer','层')),

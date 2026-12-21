@@ -1,0 +1,17 @@
+{
+  "application": "PDetector",
+  "compiled": "C:\\Users\\aw4wz\\Documents\\Codex\\TLaser\\tmp\\compiled-pdetector-v1\\application\\app_runtime.cp312-win_amd64.pyd",
+  "checks": [
+    "PDetector fresh native curve"
+  ],
+  "native_last": {
+    "voltage_V": 85.0,
+    "current_A": -1.693410172557447e-05,
+    "status": "converged",
+    "maximum_residual": 9.596281315485827e-13,
+    "peak_temperature_K": 303.0422403824252,
+    "current_relative_spread": 1.7944402936152388e-07
+  },
+  "seconds": 23.46822830000019,
+  "passed": true
+}
