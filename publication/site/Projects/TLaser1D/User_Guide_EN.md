@@ -11,18 +11,18 @@ The source code and applications are maintained in a private repository. Public 
 
 ### Simulator
 
-Edit the five-layer stack, run the coupled forward model, inspect LIV and bias-selectable carrier, potential and temperature fields, and export JSON, CSV, PNG/SVG and HTML.
+Edit layer, cavity, transport, thermal and voltage-sweep inputs. Inspect LIV, efficiency and bias-selectable depth profiles with layer shading, then export results.
 
 ### PINN surrogate
 
-Generate whole-device training, validation and test splits. Train with native finite-volume residuals and boundary/photon constraints. Accepted numeric models provide fast inference without loading the training framework.
+Configure learning bounds, device splits and training controls. Use the separate verification view to compare learned responses and fields with fresh native solves, including RMS and maximum errors.
 
 ### Calibrator
 
-Fit selected unknown options to LIV measurements with known device metadata and positive uncertainties. Review sensitivity, local uncertainty and an independent physical recheck before applying results.
+Edit LIV data, positive uncertainties, initial estimates and fit bounds. Review initial/fitted response overlays, native rechecks, residuals and local uncertainty before applying accepted estimates.
 
 ### Inverse designer
 
-Propose designs inside the trained domain. Each experiment is a fresh simulator solve. Assimilate evidence into trial models, accepting updates only after unchanged held-out validation gates pass.
+Edit target responses and campaign controls. Track predicted and independently verified scores, accepted model updates, best parameters and native responses through iterative experiments.
 
 Numerical prototype; no measured-device validation. Relative denominator floors: 1e-9 A and 1e-8 W.

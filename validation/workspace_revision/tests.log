@@ -1,0 +1,104 @@
+test_dependencies_and_independent_equal_heights (test_cad_dimensions.CADDimensionsTests.test_dependencies_and_independent_equal_heights) ... ok
+test_reference_reproduction (test_cad_dimensions.CADDimensionsTests.test_reference_reproduction) ... ok
+test_roundtrip_and_invalid_geometry (test_cad_dimensions.CADDimensionsTests.test_roundtrip_and_invalid_geometry) ... ok
+test_graded_volume_preserves_planes (test_cad_mesh.CADMeshTests.test_graded_volume_preserves_planes) ... ok
+test_oblique_and_longitudinal_cuts (test_cad_mesh.CADMeshTests.test_oblique_and_longitudinal_cuts) ... ok
+test_section_controls (test_cad_mesh.CADMeshTests.test_section_controls) ... ok
+test_true_ridge_and_part_dimensions (test_cad_mesh.CADMeshTests.test_true_ridge_and_part_dimensions) ... ok
+test_ascii_vtu_and_degenerate_mesh (test_cae.CAETests.test_ascii_vtu_and_degenerate_mesh) ... ok
+test_atomic_write_retries_windows_sharing_violation (test_cae.CAETests.test_atomic_write_retries_windows_sharing_violation) ... ok
+test_linear_potential_gradient_and_em_phase (test_cae.CAETests.test_linear_potential_gradient_and_em_phase) ... ok
+test_mqw_thermal_handoff_and_mesh_coordinates (test_cae.CAETests.test_mqw_thermal_handoff_and_mesh_coordinates) ... ok
+test_prediction_rejects_extrapolation (test_cae.CAETests.test_prediction_rejects_extrapolation) ... ok
+test_reject_unvalidated_or_modified_model (test_cae.CAETests.test_reject_unvalidated_or_modified_model) ... ok
+test_bundled_examples_render_without_local_jobs (test_cae_validation.ValidationTests.test_bundled_examples_render_without_local_jobs) ... ok
+test_independent_checks_reject_corrupted_carriers_and_mirror (test_cae_validation.ValidationTests.test_independent_checks_reject_corrupted_carriers_and_mirror) ... ok
+test_outer_convergence_does_not_hide_transverse_diagnostic_failure (test_cae_validation.ValidationTests.test_outer_convergence_does_not_hide_transverse_diagnostic_failure) ... ok
+test_config_roundtrip_and_wrong_section (test_cae_workspace.WorkspaceTests.test_config_roundtrip_and_wrong_section) ... ok
+test_feedback_changes_applied_source_and_reports_nonconvergence (test_cae_workspace.WorkspaceTests.test_feedback_changes_applied_source_and_reports_nonconvergence) ... ok
+test_four_sections_render_and_preserve_options (test_cae_workspace.WorkspaceTests.test_four_sections_render_and_preserve_options) ... ok
+test_independent_1d_resolution_and_heat_units (test_cae_workspace.WorkspaceTests.test_independent_1d_resolution_and_heat_units) ... ok
+test_panels_run_and_reject_stale_reports (test_device_sections.SectionTests.test_panels_run_and_reject_stale_reports) ... ok
+test_pinn_comparison_resets_only_physical_constants (test_device_sections.SectionTests.test_pinn_comparison_resets_only_physical_constants) ... ok
+test_sweep_uses_requested_currents_and_configuration (test_device_sections.SectionTests.test_sweep_uses_requested_currents_and_configuration) ... ok
+test_demo_fit_apply_and_simulator_prediction (test_device_workflow.DeviceUITests.test_demo_fit_apply_and_simulator_prediction) ... ok
+test_shared_design_survives_workflow_and_language_switch (test_device_workflow.DeviceUITests.test_shared_design_survives_workflow_and_language_switch) ... ok
+test_failed_fit_is_not_accepted (test_device_workflow.DeviceWorkflowTests.test_failed_fit_is_not_accepted) ... ok
+test_fit_recovers_supported_parameter_and_preserves_geometry (test_device_workflow.DeviceWorkflowTests.test_fit_recovers_supported_parameter_and_preserves_geometry) ... ok
+test_geometry_and_backend_share_dimensions (test_device_workflow.DeviceWorkflowTests.test_geometry_and_backend_share_dimensions) ... ok
+test_measurement_rejections (test_device_workflow.DeviceWorkflowTests.test_measurement_rejections) ... ok
+test_roundtrip_and_domain (test_device_workflow.DeviceWorkflowTests.test_roundtrip_and_domain) ... ok
+test_cavity_and_inspection (test_geometry_3d.Geometry3DTests.test_cavity_and_inspection) ... ok
+test_source_parts_preserved (test_geometry_3d.Geometry3DTests.test_source_parts_preserved) ... ok
+test_visibility_and_topology_preserving_scaling (test_geometry_3d.Geometry3DTests.test_visibility_and_topology_preserving_scaling) ... ok
+test_active_laser_balances_and_mirrors_without_probe (test_lasers_longitudinal.LasersLongitudinalTests.test_active_laser_balances_and_mirrors_without_probe) ... ok
+test_actual_mesh_area_and_temperature_enter_carrier_equations (test_lasers_longitudinal.LasersLongitudinalTests.test_actual_mesh_area_and_temperature_enter_carrier_equations) ... ok
+test_lasers_reference_power_regression (test_lasers_longitudinal.LasersLongitudinalTests.test_lasers_reference_power_regression) ... ok
+test_passive_configuration_rejected_and_cancellation (test_lasers_longitudinal.LasersLongitudinalTests.test_passive_configuration_rejected_and_cancellation) ... ok
+test_symmetric_cavity_and_current_response (test_lasers_longitudinal.LasersLongitudinalTests.test_symmetric_cavity_and_current_response) ... ok
+test_legacy_mesh_configuration (test_mesh_geometry.MeshGeometryTests.test_legacy_mesh_configuration) ... ok
+test_reference_and_corruption_rejection (test_mesh_geometry.MeshGeometryTests.test_reference_and_corruption_rejection) ... ok
+test_solver_rejects_changed_mesh_before_launch (test_mesh_geometry.MeshGeometryTests.test_solver_rejects_changed_mesh_before_launch) ... ok
+test_topology_and_region_measure_scaling (test_mesh_geometry.MeshGeometryTests.test_topology_and_region_measure_scaling) ... ok
+test_shared_boundaries_and_corruption (test_mesh_interfaces.InterfaceTests.test_shared_boundaries_and_corruption) ... ok
+test_size_order_and_defaults (test_mesh_interfaces.InterfaceTests.test_size_order_and_defaults) ... ok
+test_clean_reference_view_and_invalid_generate (test_mesh_ui.MeshUITests.test_clean_reference_view_and_invalid_generate) ... ok
+test_failed_run_retains_completed_mesh (test_mesh_ui.MeshUITests.test_failed_run_retains_completed_mesh) ... ok
+test_preflight (test_mesh_ui.MeshUITests.test_preflight) ... ok
+test_default_apps_do_not_import_training_framework (test_startup_inference.FastInferenceTests.test_default_apps_do_not_import_training_framework) ... ok
+test_five_layer_numeric_decoder_matches_training_engine (test_startup_inference.FastInferenceTests.test_five_layer_numeric_decoder_matches_training_engine) ... ok
+test_nominal_predictor_matches_original_network (test_startup_inference.FastInferenceTests.test_nominal_predictor_matches_original_network) ... ok
+test_changed_cad_and_resource_limit (test_tetra.TetraTests.test_changed_cad_and_resource_limit) ... ok
+test_reference_volume_and_shared_faces (test_tetra.TetraTests.test_reference_volume_and_shared_faces) ... ok
+test_transverse_solver_rejects_tetrahedra (test_tetra.TetraTests.test_transverse_solver_rejects_tetrahedra) ... ok
+test_view_cutaway (test_tetra.TetraTests.test_view_cutaway) ... ok
+test_app_imports (test_tlaser.TestTLaser.test_app_imports)
+Check that Streamlit app components can be imported successfully. ... ok
+test_calibration_mock_convergence (test_tlaser.TestTLaser.test_calibration_mock_convergence)
+Ensure calibration successfully converges with mock data. ... ok
+test_dataset_metadata (test_tlaser.TestTLaser.test_dataset_metadata)
+Verify the dataset metadata exists and contains expected keys. ... ok
+test_doc_existence (test_tlaser.TestTLaser.test_doc_existence)
+Verify that all documented manual and specification artifacts exist. ... ok
+test_ingestion_parsing (test_tlaser.TestTLaser.test_ingestion_parsing)
+Verify CSV/JSON monitored data readers load and handle data robustly. ... ok
+test_scale_parameters (test_tlaser.TestTLaser.test_scale_parameters)
+Verify that scaling parameters are loaded and are finite. ... ok
+test_simulator_smoke (test_tlaser.TestTLaser.test_simulator_smoke)
+Verify that Quasi3DSimulator runs a single solver pass. ... ok
+test_surrogate_prediction_api (test_tlaser.TestTLaser.test_surrogate_prediction_api)
+Validate surrogate prediction API output schema. ... ok
+test_vcsel_calibration_and_validation (test_tlaser.TestTLaser.test_vcsel_calibration_and_validation)
+Verify that VCSEL JSON schema validation and parameter calibration loops work. ... ok
+test_vcsel_simulator (test_tlaser.TestTLaser.test_vcsel_simulator)
+Verify that the new VCSEL reduced physical simulator operates correctly. ... ok
+test_csv_and_html_interoperate (test_tlaser1d.CoupledLaserTests.test_csv_and_html_interoperate) ... ok
+test_fields_conservation_and_cavity (test_tlaser1d.CoupledLaserTests.test_fields_conservation_and_cavity) ... ok
+test_isothermal_control (test_tlaser1d.CoupledLaserTests.test_isothermal_control) ... ok
+test_refined_current_and_power (test_tlaser1d.CoupledLaserTests.test_refined_current_and_power) ... ok
+test_zero_bias_equilibrium_and_contacts (test_tlaser1d.CoupledLaserTests.test_zero_bias_equilibrium_and_contacts) ... ok
+test_accepted_model_and_independent_test (test_tlaser1d.DeliveredWorkflowTests.test_accepted_model_and_independent_test) ... ok
+test_campaign_recovers_pending_feedback_without_duplicate_solve (test_tlaser1d.DeliveredWorkflowTests.test_campaign_recovers_pending_feedback_without_duplicate_solve) ... ok
+test_fixed_inputs_extrapolation_and_stale_physics (test_tlaser1d.DeliveredWorkflowTests.test_fixed_inputs_extrapolation_and_stale_physics) ... ok
+test_measurement_schema_and_calibration_recovery (test_tlaser1d.DeliveredWorkflowTests.test_measurement_schema_and_calibration_recovery) ... ok
+test_numeric_bundle_roundtrip_and_shape_guard (test_tlaser1d.DeliveredWorkflowTests.test_numeric_bundle_roundtrip_and_shape_guard) ... ok
+test_width_feature_power_matches_native_cavity_volume (test_tlaser1d.DeliveredWorkflowTests.test_width_feature_power_matches_native_cavity_volume) ... ok
+test_coupled_native_jacobian_direction (test_tlaser1d.NativeNumericsTests.test_coupled_native_jacobian_direction) ... ok
+test_exact_resistor_and_quadratic_temperature (test_tlaser1d.NativeNumericsTests.test_exact_resistor_and_quadratic_temperature) ... ok
+test_native_autograd_gradient (test_tlaser1d.NativeNumericsTests.test_native_autograd_gradient) ... ok
+test_no_confined_optical_mode_rejected (test_tlaser1d.NativeNumericsTests.test_no_confined_optical_mode_rejected) ... ok
+test_atomic_json_rejects_nonfinite (test_tlaser1d.SchemaTests.test_atomic_json_rejects_nonfinite) ... ok
+test_reject_invalid_configs (test_tlaser1d.SchemaTests.test_reject_invalid_configs) ... ok
+test_roundtrip_and_layer_roles (test_tlaser1d.SchemaTests.test_roundtrip_and_layer_roles) ... ok
+test_source_fingerprint_survives_windows_and_unix_checkouts (test_tlaser1d.SchemaTests.test_source_fingerprint_survives_windows_and_unix_checkouts) ... ok
+test_unknown_fields_and_model_domains (test_tlaser1d.SchemaTests.test_unknown_fields_and_model_domains) ... ok
+test_measurement_editor_units_and_uncertainty_guards (test_tlaser1d_review.WorkspaceReviewTests.test_measurement_editor_units_and_uncertainty_guards) ... ok
+test_review_calls_fresh_native_solver_and_tracks_model_changes (test_tlaser1d_review.WorkspaceReviewTests.test_review_calls_fresh_native_solver_and_tracks_model_changes) ... ok
+test_target_editor_keeps_model_grid_and_validates_values (test_tlaser1d_review.WorkspaceReviewTests.test_target_editor_keeps_model_grid_and_validates_values) ... ok
+test_bilingual_workspaces_and_configuration (test_tlaser1d_ui.TLaser1DUITests.test_bilingual_workspaces_and_configuration) ... ok
+test_edit_simulator_verify_model_and_edit_calibration_target (test_tlaser1d_ui.TLaser1DUITests.test_edit_simulator_verify_model_and_edit_calibration_target) ... ok
+
+----------------------------------------------------------------------
+Ran 89 tests in 190.264s
+
+OK

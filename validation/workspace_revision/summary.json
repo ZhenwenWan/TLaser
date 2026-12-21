@@ -1,0 +1,21 @@
+{
+  "timestamp_utc": "2026-12-21T18:17:06.066188+00:00",
+  "suite_tests": 89,
+  "suite_passed": true,
+  "final_bilingual_ui_checks_passed": true,
+  "native_verification_passed": true,
+  "native_errors": {
+    "current_rms": 6.492005234212674e-05,
+    "current_max": 9.309262546273736e-05,
+    "power_rms": 1.2824735243417101e-05,
+    "power_max": 3.9764396010239196e-05
+  },
+  "page_documents_checked": 10,
+  "local_links_checked": 80,
+  "repository_private": true,
+  "streamlit_versions_checked": [
+    "1.61.1",
+    "1.68.0"
+  ],
+  "reactive_verification_controls_checked": true
+}

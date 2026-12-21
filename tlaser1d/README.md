@@ -39,6 +39,26 @@ Optical power is the sum of front and rear output, with both also exported separ
    Add its evidence to a private dataset and train a trial PINN; retain the old active model
    whenever an update fails the unchanged held-out gates. Reopen or continue saved campaigns.
 
+The Simulator has directly editable **Five-layer stack**, **Cavity and optics**,
+**Transport and heat**, and **Voltage sweep** panels. Apply device inputs before
+running. Results group LIV, efficiency, bias-selectable depth profiles with layer
+bands, diagnostics and exports; chart units are mA, mW, µm and cm⁻³.
+
+The PINN workspace separates **Learning controls**, **Verify with native simulator**
+and **Model library**. Verification uses editable parameters inside the trained
+domain and performs a fresh native solve. It shows current/power RMS and maximum
+errors, response overlays, signed relative errors and approximate neural fields
+against native fields. Changing the controls, model or solver invalidates old checks.
+Verification settings update immediately; only the verification button runs a new native solve.
+
+The Calibrator provides an editable LIV/uncertainty table in mA/mW, initial estimates
+and bounded fit controls. Its result view compares initial/fitted PINN and native
+rechecks with input data, displays residuals and local uncertainty, and gates applying
+the fit. The Inverse designer provides an editable target table, campaign seed and
+experiment count; review predicted/verified scores, accepted updates, best parameters
+and the best native response/fields against the target. Saved campaigns retain their
+own targets. English and Chinese controls and visible chart labels stay synchronized.
+
 Artifacts are isolated under `runs/tlaser1d/`; delivered reference evidence lives in `results/`.
 English and Chinese interfaces expose the same computations. Computational workflows run locally;
 GitHub Pages provides the presentation/documentation surface, not a hosted Python runtime.
