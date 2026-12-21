@@ -1,6 +1,6 @@
 # TLaser1D
 
-The source code and applications are maintained in a private repository. Public source downloads and clone instructions are not available. Authorized users use their supplied local launchers. These pages provide public product information, workflow guides and numerical evidence.
+To request application access or an installation package, contact the project author at <aw4wzw@gmail.com>. After receiving the application, open its folder and follow the launch instructions below. Keep the terminal open while using the app; Ctrl+C stops it.
 
 ## Launch
 
