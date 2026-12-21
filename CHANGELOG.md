@@ -4,6 +4,13 @@ All notable changes to the **TLaser** digital twin platform will be documented i
 
 ---
 
+## TLaser1D workspace controls and synchronized bilingual pages
+
+- Expose complete simulator inputs and organize LIV, efficiency, layer-aware profiles, diagnostics and exports.
+- Separate surrogate learning, native-solver verification and model management. Fresh verification reports track model identity and invalidate stale controls/results.
+- Add editable measurement/uncertainty and target tables, fit/search controls, calibration overlays and residuals, and campaign score/best-design visualizations.
+- Synchronize English and Chinese controls, plot labels, HTML reports, guides and requested public page wording; remove the family-page access block and statistic tiles.
+
 ## Startup and private publication follow-up
 
 - Start locally without an implicit Git fetch; authenticated updates are opt-in and bounded.

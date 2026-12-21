@@ -1,0 +1,9 @@
+test_bilingual_workspaces_and_configuration (test_tlaser1d_ui.TLaser1DUITests.test_bilingual_workspaces_and_configuration) ... 2026-12-21 19:14:24.929 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_edit_simulator_verify_model_and_edit_calibration_target (test_tlaser1d_ui.TLaser1DUITests.test_edit_simulator_verify_model_and_edit_calibration_target) ... 2026-12-21 19:14:33.255 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 12.544s
+
+OK
