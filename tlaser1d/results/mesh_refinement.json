@@ -1,0 +1,41 @@
+{
+  "solver_fingerprint": "f0024b42d1f44001a7d9e635c12a66289c8c67172b57a7a941febdb6d92aa240",
+  "terminal_points": {
+    "16": {
+      "voltage_V": 0.9,
+      "current_A": 0.5782021015883366,
+      "front_power_W": 0.0632918506994574,
+      "rear_power_W": 0.005538714830329107,
+      "optical_power_W": 0.06883056552978652,
+      "peak_temperature_K": 311.7674039412356,
+      "photons_m3": 7.739300516791424e+21,
+      "status": "converged",
+      "maximum_residual": 1.4836709081506592e-10
+    },
+    "32": {
+      "voltage_V": 0.9,
+      "current_A": 0.5787032001451501,
+      "front_power_W": 0.06334278428902243,
+      "rear_power_W": 0.005543172064945697,
+      "optical_power_W": 0.06888595635396813,
+      "peak_temperature_K": 311.7922345831758,
+      "photons_m3": 7.745528654406082e+21,
+      "status": "converged",
+      "maximum_residual": 1.3946861574407444e-10
+    },
+    "64": {
+      "voltage_V": 0.9,
+      "current_A": 0.5788173767359867,
+      "front_power_W": 0.06334524596096593,
+      "rear_power_W": 0.005543387487606754,
+      "optical_power_W": 0.06888863344857268,
+      "peak_temperature_K": 311.8032066355396,
+      "photons_m3": 7.745829666601713e+21,
+      "status": "converged",
+      "maximum_residual": 9.809993342761869e-11
+    }
+  },
+  "current_relative_difference": 0.0001972584020895063,
+  "power_relative_difference": 3.886119480878136e-05,
+  "comparison": "32 versus 64 cells per layer at 0.9 V; each sweep starts from equilibrium"
+}

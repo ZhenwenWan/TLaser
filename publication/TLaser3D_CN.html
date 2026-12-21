@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="TLaser3D · Coupled 1D–2D laser modeling"><title>TLaser3D · Coupled 1D–2D laser modeling</title><link rel="stylesheet" href="styles.css"><style>
+:root{color-scheme:dark;--bg:#0a192f;--panel:#11233e;--text:#e6f1ff;--muted:#a8b8d2;--accent:#64ffda;--line:#29415f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 24px 70px}nav{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:50px}
+a{color:var(--accent);text-underline-offset:4px}nav a{text-decoration:none}nav a:first-child{margin-right:auto;font-weight:700;font-size:21px}
+.eyebrow{color:var(--accent);font-size:13px;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(44px,7vw,80px);line-height:1.05;letter-spacing:-.05em;margin:16px 0 24px}
+h2{font-size:29px;line-height:1.2;margin:0 0 18px}h3{font-size:24px;margin:6px 0 12px}.lead{max-width:760px;font-size:21px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.card{padding:30px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.card p,.muted{color:var(--muted)}section{margin-top:54px}.tag{display:inline-block;color:var(--accent);font-size:13px;border:1px solid var(--line);border-radius:20px;padding:3px 12px;margin-bottom:14px}
+.button{display:inline-block;border:1px solid var(--accent);padding:10px 18px;border-radius:7px;text-decoration:none;margin:8px 10px 0 0}.primary{background:var(--accent);color:var(--bg);font-weight:650}
+pre{background:#071526;padding:20px;border-radius:9px;overflow:auto;border:1px solid var(--line)}code{font:14px/1.65 ui-monospace,monospace}table{border-collapse:collapse;width:100%}td,th{padding:13px;text-align:left;border-bottom:1px solid var(--line)}
+ol,ul{padding-left:23px}li{margin:10px 0}footer{margin-top:64px;border-top:1px solid var(--line);padding-top:24px;color:var(--muted);font-size:14px}.stack{display:flex;align-items:stretch;min-height:110px;margin:24px 0;gap:3px}.layer{flex:1;background:#224469;border-top:4px solid #6f9fc9;padding:18px 10px;font-size:13px;text-align:center}.active{background:#144d48;border-color:var(--accent)}
+@media(max-width:700px){.grid{grid-template-columns:1fr}main{padding:22px 18px}.card{padding:23px}.stack{flex-direction:column}.lead{font-size:18px}nav{gap:14px;margin-bottom:35px}}
+</style></head><body><main><nav aria-label="Main"><a href="TLaser_CN.html">TLaser</a><a href="TLaser3D_CN.html">TLaser3D</a><a href="TLaser1D_CN.html">TLaser1D</a><a href="https://github.com/ZhenwenWan/TLaser">GitHub</a><a href="TLaser3D.html" lang="en">English</a></nav><span class="tag">现有应用 · 重新命名</span><h1>TLaser3D</h1><p class="lead">原 TLaser 应用现更名为 TLaser3D：在共享器件工作区中耦合纵向一维与横向二维激光器物理。</p><section class="card"><h2>保留的工作流</h2><ul><li>带版本的脊形器件配置与 15 部件交互几何</li><li>CAD 截面、网格及横纵向光热耦合</li><li>PINN 数据生成与训练、性能预测及 LIV 标定</li><li>原有 VCSEL 演示与历史作业</li></ul></section><section><h2>运行 TLaser3D</h2><pre><code>.\run_tlaser3d.ps1
+# http://127.0.0.1:8501
+# Compatible aliases / 兼容旧入口
+.\run_tlaser.ps1
+python -m streamlit run app.py</code></pre><p class="muted">三维几何用于参考可视化，所连接的物理是准三维，并非完整三维偏微分方程求解。空间场作业仍需兼容的外部 Lasers/Elmer/Gmsh 环境；内置纵向预测器与 TLaser1D 不依赖该环境。</p><a class="button primary" href="https://github.com/ZhenwenWan/TLaser/blob/main/Doc/TLaser3D.md">应用说明</a><a class="button" href="https://github.com/ZhenwenWan/TLaser/blob/main/Doc/solver_validation.md">原有求解器验证</a></section><footer>科研原型 · 本地计算 · 无实测器件验证。<br>TLaser · 21 December 2026 · <a href="index.html">项目首页</a></footer></main></body></html>

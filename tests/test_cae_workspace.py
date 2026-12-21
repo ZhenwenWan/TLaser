@@ -48,6 +48,11 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_four_sections_render_and_preserve_options(self):
         from streamlit.testing.v1 import AppTest
+        # A workstation's persisted mesh history must not choose the test's view.
+        for target in ('cae_ui.read_jobs','mesh_ui.read_jobs','cae_workspace.read_jobs'):
+            mock=patch(target,return_value=[])
+            mock.start()
+            self.addCleanup(mock.stop)
         app=AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'),default_timeout=120).run()
         self.assertFalse(app.exception)
         app.radio(key='mesh_view').set_value('3D').run()
