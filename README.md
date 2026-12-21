@@ -13,7 +13,21 @@ Simulator → PINN surrogate → Calibrator → Inverse designer workflow.
 Both apps can run simultaneously. The legacy `app.py` and `run_tlaser.ps1`
 remain aliases for TLaser3D. A 3D geometry view does not imply a full 3D PDE solve.
 
-## Install and launch
+## Public application download
+
+Download the Windows x64 application bundle and follow the bilingual installation
+guides from [the application page](https://zhenwenwan.github.io/Pages/TLaser.html#application-access).
+Extract the ZIP, run `Install.cmd` once, then use `Start_TLaser1D.cmd` or
+`Start_TLaser3D.cmd`. No account or access request is required.
+
+Windows x64 应用包及中英文安装指南见
+[应用页面](https://zhenwenwan.github.io/Pages/TLaser_CN.html#application-access)。
+完整解压 ZIP，首次运行 `Install.cmd`，然后双击 `Start_TLaser1D.cmd` 或
+`Start_TLaser3D.cmd`。无需账号或申请访问权限。
+
+Maintainer packaging instructions: [distribution/README.md](distribution/README.md).
+
+## Developer install and launch
 
 Python 3.12 is the tested interpreter. From a fresh checkout:
 
