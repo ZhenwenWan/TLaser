@@ -49,6 +49,7 @@ and **Model library**. Verification uses editable parameters inside the trained
 domain and performs a fresh native solve. It shows current/power RMS and maximum
 errors, response overlays, signed relative errors and approximate neural fields
 against native fields. Changing the controls, model or solver invalidates old checks.
+Verification settings update immediately; only the verification button runs a new native solve.
 
 The Calibrator provides an editable LIV/uncertainty table in mA/mW, initial estimates
 and bounded fit controls. Its result view compares initial/fitted PINN and native

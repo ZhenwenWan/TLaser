@@ -7,3 +7,5 @@ A live Chrome verification at internal loss 1040 m^-1 independently solved the n
 Chrome review covered editable simulator controls, response overlays/error plots, Chinese calibration and inverse campaign result views, and both language versions of the revised public pages. Ten HTML documents and 80 local links passed publication checks. The public family access block and four statistic tiles were removed. The source repository remains private.
 
 The simulator equations, delivered model fingerprint and training/acceptance gates are unchanged. Existing external TLaser3D runtime requirements remain unchanged.
+
+Compatibility refinement: Streamlit 1.68 batches form edits differently from the workstation version. Verification settings now update outside a form, immediately marking old comparisons stale while keeping native solves button-driven. The final bilingual interaction tests passed with both Streamlit 1.61.1 and 1.68.0 in isolated environments.

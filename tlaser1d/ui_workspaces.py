@@ -265,10 +265,12 @@ def verification_controls(model,t):
     candidate=deepcopy(model.meta['base_config'])
     st.caption(t('Edit parameters within the trained bounds. Verification runs the native simulator independently at the displayed device; it does not reuse stored training curves.',
         '在训练范围内编辑参数。验证对所示器件独立运行原生模拟器，不复用已保存的训练曲线。'))
-    with st.form('laser1d_verify_form',border=True):
+    # Keep settings reactive so an edit invalidates old comparisons immediately.
+    # The expensive native solve still runs only on the explicit button.
+    with st.container(border=True):
         for key,bounds in model.meta['domain'].items():
             candidate[key]=number(key,candidate[key],t,'laser1d_verify_'+key,bounds)
-        submitted=st.form_submit_button(t('Verify learned model against native simulator','对照原生模拟器验证已学习模型'),type='primary',disabled=not model.meta['accepted'])
+        submitted=st.button(t('Verify learned model against native simulator','对照原生模拟器验证已学习模型'),type='primary',disabled=not model.meta['accepted'])
     if submitted:
         st.session_state.pop('laser1d_verification',None)
         with st.status(t('Running independent native verification','正在运行独立原生验证'),expanded=True) as status:

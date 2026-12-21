@@ -12,5 +12,10 @@
   },
   "page_documents_checked": 10,
   "local_links_checked": 80,
-  "repository_private": true
+  "repository_private": true,
+  "streamlit_versions_checked": [
+    "1.61.1",
+    "1.68.0"
+  ],
+  "reactive_verification_controls_checked": true
 }
