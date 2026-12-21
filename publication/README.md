@@ -1,6 +1,8 @@
 # TLaser bilingual Pages sources
 
 Run `python publication/build_pages.py` after `python -m tlaser1d validate` passes.
+When changing the legacy download guides, first run `python publication/build_launch_guides.py`
+(requires the documentation tools `reportlab` and `pypdf`), then rebuild the pages.
 Copy the contents of `publication/site/` to the existing Pages checkout:
 
 * `TLaser.html`, `TLaser_CN.html` — the project with both applications.
@@ -18,7 +20,9 @@ Use the Pages repository as the preview server root so shared stylesheet/index l
 Run `python publication/check_pages.py --site-root <Pages-checkout>` to check internal assets.
 TLaser source stays private. Publish only the generated site tree: no Python source,
 model weights, source-repository URLs or clone instructions. The checker verifies
-all ten HTML documents and nested guide/summary privacy. Static Pages does not host
+all TLaser HTML documents and nested guide/summary privacy, plus the PDetector pages
+when present in the site checkout. Application access instructions provide an author
+contact and local launch steps without discussing source access. Static Pages does not host
 Streamlit computation. Keep the shared site stylesheet and existing demonstration media.
 Treat the legacy manual PDFs as binary in the Pages checkout (`TLaser_User_Manual*.pdf binary`
 in `.gitattributes`) so newline conversion cannot corrupt their cross-reference offsets.

@@ -1,8 +1,8 @@
 # TLaser3D - Application guide
 
-## Private application access
+## Application access
 
-TLaser contains TLaser3D and TLaser1D. The source and applications are maintained privately. Authorized users launch their supplied installation locally.
+To request TLaser3D or TLaser1D application access or an installation package, contact the project author at aw4wzw@gmail.com. After receiving the application, use the local launch instructions below.
 
 ## Launch
 
