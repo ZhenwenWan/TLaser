@@ -42,6 +42,9 @@ def overview(result,output):
     ax.legend()
     fig.suptitle("TLaser1D · illustrative five-layer effective homojunction",fontsize=15)
     for ext in ("png","svg"):
-        fig.savefig(output/f"overview.{ext}",dpi=180)
+        path=output/f"overview.{ext}"
+        fig.savefig(path,dpi=180)
+        if ext=="svg":
+            path.write_text("\n".join(line.rstrip() for line in path.read_text(encoding="utf-8").splitlines())+"\n",encoding="utf-8")
     plt.close(fig)
     return output/"overview.png"

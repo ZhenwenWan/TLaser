@@ -74,6 +74,8 @@ The numerical checks include an exact heated resistor, native Jacobian/autograd
 derivatives, equilibrium contacts, current/heat/photon balance and mesh refinement.
 CI runs the same command. Optional external Lasers/Elmer/Gmsh spatial jobs are
 not bundled; their existing evidence and runtime requirements remain explicit.
+See the [dual-app release report](validation/dual_app_release/README.md) for the
+saved test log, numerical results, portability checks and release scope.
 
 The bilingual project and app pages are maintained under [publication/](publication/)
 for the [Pages repository](https://github.com/ZhenwenWan/Pages).
