@@ -1,0 +1,5 @@
+{
+  "format": 1,
+  "architecture": "7-128-128-128-105 / GELU / sigmoid",
+  "source_sha256": "2deef471db242c3a5f38593b1d727bbdc926bb6a29729b2c9969cba7f841ee6f"
+}

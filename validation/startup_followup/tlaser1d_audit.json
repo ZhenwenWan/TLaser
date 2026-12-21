@@ -1,0 +1,168 @@
+{
+  "app": "TLaser1D",
+  "schema_version": 1,
+  "solver_fingerprint": "f0024b42d1f44001a7d9e635c12a66289c8c67172b57a7a941febdb6d92aa240",
+  "passed": true,
+  "gates": {
+    "baseline_fresh": true,
+    "baseline_nonlinear": true,
+    "positive_carriers": true,
+    "photon_balance": true,
+    "current_conservation": true,
+    "heat_conservation": true,
+    "lasing": true,
+    "output_below_electrical_input": true,
+    "dataset_complete_and_fresh": true,
+    "whole_device_split_disjoint": true,
+    "accepted_neural_model": true,
+    "independent_test_accuracy": true,
+    "native_physics_training": true,
+    "calibration_recovered_hidden_option": true,
+    "calibration_fresh_physics_recheck": true,
+    "three_independent_experiments": true,
+    "campaign_fresh": true,
+    "campaign_physics_verified": true,
+    "campaign_feedback_gated": true,
+    "inverse_target_match": true,
+    "mesh_refinement": true
+  },
+  "details": {
+    "validation": {
+      "devices": [
+        {
+          "current_rms": 6.370341328944246e-05,
+          "current_max": 8.068465246910696e-05,
+          "power_rms": 0.00012545155713018018,
+          "power_max": 0.0003806090574902986
+        },
+        {
+          "current_rms": 1.9649673284724774e-05,
+          "current_max": 4.205231523620162e-05,
+          "power_rms": 6.564809199481603e-05,
+          "power_max": 0.00019830800121607513
+        },
+        {
+          "current_rms": 3.5425451991705776e-05,
+          "current_max": 5.967792470403162e-05,
+          "power_rms": 8.67863890861433e-05,
+          "power_max": 0.00026322492960717764
+        },
+        {
+          "current_rms": 2.5619388831046326e-05,
+          "current_max": 4.073237539379906e-05,
+          "power_rms": 8.116998578690765e-05,
+          "power_max": 0.00024721682868883167
+        }
+      ],
+      "worst": {
+        "current_rms": 6.370341328944246e-05,
+        "current_max": 8.068465246910696e-05,
+        "power_rms": 0.00012545155713018018,
+        "power_max": 0.0003806090574902986
+      },
+      "passed": true
+    },
+    "independent_test": {
+      "devices": [
+        {
+          "current_rms": 2.7401048233498305e-05,
+          "current_max": 4.780520171172412e-05,
+          "power_rms": 6.277261403647233e-05,
+          "power_max": 0.00019532864486261522
+        },
+        {
+          "current_rms": 0.0001116284509666164,
+          "current_max": 0.00016369050855465957,
+          "power_rms": 0.000335813890284208,
+          "power_max": 0.0010321157583399296
+        },
+        {
+          "current_rms": 2.3716208654114506e-05,
+          "current_max": 4.554065395286848e-05,
+          "power_rms": 2.3315451815393665e-05,
+          "power_max": 7.1709440525863e-05
+        },
+        {
+          "current_rms": 3.294982393290973e-05,
+          "current_max": 5.4355983058280826e-05,
+          "power_rms": 9.262801694336146e-05,
+          "power_max": 0.0002865447023804363
+        }
+      ],
+      "worst": {
+        "current_rms": 0.0001116284509666164,
+        "current_max": 0.00016369050855465957,
+        "power_rms": 0.000335813890284208,
+        "power_max": 0.0010321157583399296
+      },
+      "passed": true
+    },
+    "domain": {
+      "internal_loss_m1": [
+        900.0,
+        1100.0
+      ]
+    },
+    "split_counts": {
+      "train": 9,
+      "validation": 4,
+      "test": 4
+    },
+    "calibration_internal_loss_error_m1": 0.007561727645907013,
+    "calibration_physics_error": {
+      "current_rms": 7.390719262755844e-07,
+      "current_max": 1.1437210070135172e-06,
+      "power_rms": 1.4667853637528228e-05,
+      "power_max": 4.4950424762991336e-05
+    },
+    "best_inverse_verified_score": 0.0002909429463095711,
+    "feedback": [
+      "accepted",
+      "accepted",
+      "accepted"
+    ],
+    "mesh_refinement": {
+      "solver_fingerprint": "f0024b42d1f44001a7d9e635c12a66289c8c67172b57a7a941febdb6d92aa240",
+      "terminal_points": {
+        "16": {
+          "voltage_V": 0.9,
+          "current_A": 0.5782021015883366,
+          "front_power_W": 0.0632918506994574,
+          "rear_power_W": 0.005538714830329107,
+          "optical_power_W": 0.06883056552978652,
+          "peak_temperature_K": 311.7674039412356,
+          "photons_m3": 7.739300516791424e+21,
+          "status": "converged",
+          "maximum_residual": 1.4836709081506592e-10
+        },
+        "32": {
+          "voltage_V": 0.9,
+          "current_A": 0.5787032001451501,
+          "front_power_W": 0.06334278428902243,
+          "rear_power_W": 0.005543172064945697,
+          "optical_power_W": 0.06888595635396813,
+          "peak_temperature_K": 311.7922345831758,
+          "photons_m3": 7.745528654406082e+21,
+          "status": "converged",
+          "maximum_residual": 1.3946861574407444e-10
+        },
+        "64": {
+          "voltage_V": 0.9,
+          "current_A": 0.5788173767359867,
+          "front_power_W": 0.06334524596096593,
+          "rear_power_W": 0.005543387487606754,
+          "optical_power_W": 0.06888863344857268,
+          "peak_temperature_K": 311.8032066355396,
+          "photons_m3": 7.745829666601713e+21,
+          "status": "converged",
+          "maximum_residual": 9.809993342761869e-11
+        }
+      },
+      "current_relative_difference": 0.0001972584020895063,
+      "power_relative_difference": 3.886119480878136e-05,
+      "comparison": "32 versus 64 cells per layer at 0.9 V; each sweep starts from equilibrium"
+    }
+  },
+  "errors": [],
+  "scope": "Software and reduced-model numerical verification; not validation against measured devices or a release of the optional external Lasers runtime."
+}

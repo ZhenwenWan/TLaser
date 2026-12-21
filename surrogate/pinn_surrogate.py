@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
 PINN Surrogate Wrapper for TLaser.
-Loads the trained PyTorch model and scale parameters to perform instant predictions.
+Loads equivalent numeric weights for bundled inference; custom checkpoints use PyTorch.
 """
 
 from __future__ import annotations
 import sys
 from pathlib import Path
 import numpy as np
-import torch
-import torch.nn as nn
 from scipy.signal import savgol_filter
+from scipy.special import erf, expit
+import hashlib
+import json
 
 # Import the model class from the local folder
 sys.path.append(str(Path(__file__).resolve().parent))
-from model import PINNLaser
 
 class PINNSurrogate:
     def __init__(self, model_dir: Path):
@@ -32,13 +32,24 @@ class PINNSurrogate:
         self.out_max = data["out_max"]
         
         # Initialize and load model weights
-        self.model = PINNLaser(7, 105)
         model_path = model_dir / "data" / "pinn_laser_model.pt" if (model_dir / "data").exists() else model_dir / "pinn_laser_model.pt"
         if not model_path.exists():
             raise FileNotFoundError(f"Model weights not found at {model_path}")
             
-        self.model.load_state_dict(torch.load(str(model_path), map_location=torch.device('cpu')))
-        self.model.eval()
+        numeric=model_path.with_name('pinn_inference_weights.npz')
+        metadata=numeric.with_suffix('.json')
+        if numeric.exists() and metadata.exists() and json.loads(metadata.read_text(encoding='utf-8'))['source_sha256']==hashlib.sha256(model_path.read_bytes()).hexdigest():
+            with np.load(numeric,allow_pickle=False) as archive:
+                self.weights={k:archive[k].copy() for k in archive.files}
+        else:
+            # Custom/older checkpoints retain their original compatibility path.
+            import torch
+            from model import PINNLaser
+            torch.set_num_threads(1)
+            self.model=PINNLaser(7,105)
+            self.model.load_state_dict(torch.load(str(model_path),map_location='cpu',weights_only=True))
+            self.model.eval()
+            self.weights=None
         
     def predict(
         self,
@@ -62,11 +73,18 @@ class PINNSurrogate:
         
         # Scale
         scaled_in = (in_vec - self.in_min) / (self.in_max - self.in_min)
-        scaled_in_tensor = torch.FloatTensor(scaled_in).unsqueeze(0)
         
         # Predict
-        with torch.no_grad():
-            scaled_out = self.model(scaled_in_tensor).numpy().squeeze(0)
+        if self.weights is not None:
+            value=scaled_in.astype(np.float32)[None,:]
+            for layer in (0,2,4):
+                value=value@self.weights[f'net.{layer}.weight'].T+self.weights[f'net.{layer}.bias']
+                value=.5*value*(1+erf(value/np.float32(np.sqrt(2.))))
+            scaled_out=expit(value@self.weights['net.6.weight'].T+self.weights['net.6.bias'])[0]
+        else:
+            import torch
+            with torch.no_grad():
+                scaled_out=self.model(torch.FloatTensor(scaled_in).unsqueeze(0)).numpy().squeeze(0)
             
         # Unscale
         out_vec = scaled_out * (self.out_max - self.out_min) + self.out_min

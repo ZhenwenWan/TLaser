@@ -4,6 +4,13 @@ All notable changes to the **TLaser** digital twin platform will be documented i
 
 ---
 
+## Startup and private publication follow-up
+
+- Start locally without an implicit Git fetch; authenticated updates are opt-in and bounded.
+- Evaluate bundled 1D and 3D trained networks numerically without importing PyTorch on startup; retain training and custom checkpoint support.
+- Check cold app rendering and numerical parity against the original trained engines.
+- Restore the full previous TLaser page as TLaser3D; publish PDetector-style bilingual TLaser1D pages and curated guides with no source/clone links. The TLaser repository is private.
+
 ## 2026-12-21 — TLaser3D / TLaser1D dual-app release
 
 * Rename the existing coupled 1D–2D app to TLaser3D; keep legacy app.py / launcher aliases.

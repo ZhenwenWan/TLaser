@@ -1,0 +1,14 @@
+[
+  {
+    "app": "tlaser1d",
+    "port": 8502,
+    "launcher_pid": 9524,
+    "http_ready_seconds": 7.706
+  },
+  {
+    "app": "tlaser3d",
+    "port": 8501,
+    "launcher_pid": 9400,
+    "http_ready_seconds": 7.647
+  }
+]

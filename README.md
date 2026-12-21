@@ -37,6 +37,11 @@ The PowerShell launchers probe the project environment and support the existing
 local bundled-runtime fallback. `-SkipUpdate -CheckOnly` checks readiness without
 starting a server; `-Port` selects another port. Ctrl+C stops the selected server.
 An occupied port is rejected. Local edits are preserved by the optional updater.
+Normal launches use the local checkout without network access or training-framework
+imports. Use `-Update` for an authenticated update (15-second fetch timeout).
+Bundled predictions use numerically equivalent NumPy inference; training still
+uses PyTorch. The source repository is private; public pages contain guides and
+validation summaries without repository or clone links.
 
 ## TLaser1D
 
@@ -81,7 +86,7 @@ The bilingual project and app pages are maintained under [publication/](publicat
 for the [Pages repository](https://github.com/ZhenwenWan/Pages).
 GitHub Pages is the presentation/documentation surface; computation runs locally.
 The project page is [TLaser](https://zhenwenwan.github.io/Pages/TLaser.html), with
-separate TLaser3D and TLaser1D pages. Rebuild the six pages with
+separate TLaser3D and TLaser1D pages. Rebuild the publication tree with
 `python publication/build_pages.py` after passing the evidence audit.
 
 ## TLaser3D technical background and existing workflows

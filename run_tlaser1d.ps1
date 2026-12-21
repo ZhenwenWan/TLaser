@@ -1,6 +1,7 @@
 param(
     [ValidateRange(1, 65535)][int]$Port = 8502,
     [switch]$SkipUpdate,
+    [switch]$Update,
     [switch]$CheckOnly,
     [switch]$UpdateOnly
 )
