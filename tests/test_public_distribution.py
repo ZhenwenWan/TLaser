@@ -45,6 +45,17 @@ class PublicDistributionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 recipe.archive(bundle,root/'public.zip')
 
+    def test_public_source_distribution_includes_only_declared_implementation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);bundle=self.bundle(root)
+            (bundle/'application.py').write_text('def main(): pass\n')
+            manifest=json.loads((bundle/'application_manifest.json').read_text())
+            manifest.update(distribution='public_source',public_sources=['application.py'])
+            (bundle/'application_manifest.json').write_text(json.dumps(manifest))
+            recipe.archive(bundle,root/'public.zip')
+            with zipfile.ZipFile(root/'public.zip') as archive:
+                self.assertIn('TLaser/application.py',archive.namelist())
+
 
 if __name__=='__main__':
     unittest.main()

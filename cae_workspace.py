@@ -8,6 +8,8 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import streamlit as st
+from ui_language import language_choice
+from ui_language import present,error_text,translate,progress_text
 from cae_jobs import start_job, read_jobs, job_path
 from cae_elmer import detect_lasers
 from cae_mesh import read_mesh
@@ -87,7 +89,7 @@ def configuration_panel(kind,defaults,c,t,allow_restore=True):
                 values=decode_configuration(upload.getvalue(),kind,defaults)
                 install(values)
             except (ValueError,TypeError,KeyError) as ex:
-                st.error(str(ex))
+                st.error(error_text(ex,t))
         jobs=read_jobs(kind)
         if jobs and allow_restore:
             previous=st.selectbox(t('Restore settings from run','从运行恢复设置'),[j[0] for j in jobs],key=f'restore_select_{kind}')
@@ -100,7 +102,7 @@ def configuration_panel(kind,defaults,c,t,allow_restore=True):
                         raise ValueError('This saved run used the retired passive-probe model; its settings cannot be restored as an active laser.')
                     install(decode_configuration(json.dumps(dict(schema_version=1,kind=kind,settings=merged)),kind,defaults))
                 except (ValueError,TypeError,KeyError) as ex:
-                    st.error(str(ex))
+                    st.error(error_text(ex,t))
     values=deepcopy(st.session_state[state])
     if 'configuration' in defaults and st.button(t('Use current Device model','采用当前器件模型'),key=f'device_{kind}'):
         values['configuration']=deepcopy(c); install(values)
@@ -113,7 +115,7 @@ def configuration_panel(kind,defaults,c,t,allow_restore=True):
                 try:
                     values[key]=validate_config(json.loads(text))
                 except (ValueError,TypeError,KeyError) as ex:
-                    st.error(str(ex)); return None
+                    st.error(error_text(ex,t)); return None
         elif key=='mesh_job':
             meshes=[j[0] for j in read_jobs('mesh') if j[2]['state']=='completed' and j[1]['settings'].get('dimension',2)==2 and not j[1]['settings'].get('cad_section')]
             chosen=st.session_state[widget]
@@ -121,8 +123,8 @@ def configuration_panel(kind,defaults,c,t,allow_restore=True):
                 st.error(t('The configured mesh run is missing or incomplete. Generate it or select another mesh.',
                            '配置的网格运行不存在或尚未完成，请生成或选择其他网格。'))
                 meshes.append(chosen)
-            values[key]=st.selectbox(t('Solver mesh','求解网格'),[None]+meshes,
-                format_func=lambda v:'Reference mesh01' if v is None else v[:8],key=widget)
+            values[key]=language_choice('selectbox',t('Solver mesh','求解网格'),[None]+meshes,
+                format_func=lambda v:t('Reference mesh01','参考网格 01') if v is None else v[:8],key=widget,t=t)
         elif key in NUMBERS:
             low,high,en,cn=NUMBERS[key]
             values[key]=st.number_input(t(en,cn),min_value=low,max_value=high,key=widget,
@@ -138,12 +140,12 @@ def configuration_panel(kind,defaults,c,t,allow_restore=True):
 
 def longitudinal_view(folder,t):
     result=json.loads((folder/'longitudinal.json').read_text())
-    st.caption(f"Temperature: {result['active_temperature_K']:.4f} K")
+    st.caption(t("Temperature","温度")+f": {result['active_temperature_K']:.4f} K")
     z=np.asarray(result['z_grid'])*1e4
     fig,axes=plt.subplots(1,2,figsize=(10,3.5))
-    axes[0].plot(z,result['P_plus'],label='Forward'); axes[0].plot(z,result['P_minus'],label='Backward'); axes[0].legend()
-    axes[0].set(xlabel='z (µm)',ylabel='Power (W)')
-    axes[1].plot(z,result['N']); axes[1].set(xlabel='z (µm)',ylabel='Carriers (cm⁻³)')
+    axes[0].plot(z,result['P_plus'],label=translate('Forward',t("EN","CN"))); axes[0].plot(z,result['P_minus'],label=translate('Backward',t("EN","CN"))); axes[0].legend()
+    axes[0].set(xlabel='z (µm)',ylabel=translate('Power (W)',t("EN","CN")))
+    axes[1].plot(z,result['N']); axes[1].set(xlabel='z (µm)',ylabel=translate('Carriers (cm⁻³)',t("EN","CN")))
     fig.tight_layout(); st.pyplot(fig); plt.close(fig)
     multiphysics='electron_density_cm3' in result
     if 'source_methodology' in result:
@@ -153,10 +155,10 @@ def longitudinal_view(folder,t):
             st.success(t('Carrier balance, optical transport and mirror residuals passed.','载流子平衡、光输运及端面残差达标。'))
         else:
             st.warning(t('Active-laser residuals have not converged.','有源激光器残差尚未收敛。'))
-        st.dataframe(result['residual_history'],hide_index=True)
+        st.dataframe(present(result['residual_history'],t),hide_index=True)
         fig,axes=plt.subplots(1,2,figsize=(10,3))
-        axes[0].plot(z,result['g']); axes[0].set(xlabel='z (µm)',ylabel='Material gain (cm⁻¹)')
-        axes[1].plot(z,result['photon_density_cm3']); axes[1].set(xlabel='z (µm)',ylabel='Photon density (cm⁻³)')
+        axes[0].plot(z,result['g']); axes[0].set(xlabel='z (µm)',ylabel=translate('Material gain (cm⁻¹)',t("EN","CN")))
+        axes[1].plot(z,result['photon_density_cm3']); axes[1].set(xlabel='z (µm)',ylabel=translate('Photon density (cm⁻³)',t("EN","CN")))
         fig.tight_layout(); st.pyplot(fig); plt.close(fig)
     st.metric(t('Transmitted probe power (mW)' if multiphysics else 'Both-facet power (mW)',
                 '透射探针光功率 (mW)' if multiphysics else '双端面光功率 (mW)'),f"{1000*result['P_opt']:.4g}")
@@ -170,10 +172,10 @@ def longitudinal_view(folder,t):
         fig,axes=plt.subplots(2,2,figsize=(10,7))
         axes[0,0].plot(z,result['electron_density_cm3'],label='Electrons')
         axes[0,0].plot(z,result['hole_density_cm3'],label='Holes',linestyle='--'); axes[0,0].legend()
-        axes[0,0].set(ylabel='Density (cm⁻³)')
-        axes[0,1].plot(z,result['potential_V']); axes[0,1].set(ylabel='Potential (V)')
-        axes[1,0].plot(z,result['temperature_K']); axes[1,0].set(ylabel='Temperature (K)')
-        axes[1,1].plot(z,result['electric_field_V_cm']); axes[1,1].set(ylabel='Electrical field (V/cm)')
+        axes[0,0].set(ylabel=translate('Density (cm⁻³)',t("EN","CN")))
+        axes[0,1].plot(z,result['potential_V']); axes[0,1].set(ylabel=translate('Potential (V)',t("EN","CN")))
+        axes[1,0].plot(z,result['temperature_K']); axes[1,0].set(ylabel=translate('Temperature (K)',t("EN","CN")))
+        axes[1,1].plot(z,result['electric_field_V_cm']); axes[1,1].set(ylabel=translate('Electrical field (V/cm)',t("EN","CN")))
         for ax in axes.flat: ax.set_xlabel('z (µm)')
         fig.tight_layout(); st.pyplot(fig); plt.close(fig)
         wave_z=np.asarray(result['wave_z_cm'])*1e4
@@ -184,9 +186,9 @@ def longitudinal_view(folder,t):
         fig,ax=plt.subplots(figsize=(10,3))
         for key in ('EM_real','EM_imag'):
             ax.plot(wave_z[select],np.asarray(result[key])[select],label=key)
-        ax.set(xlabel='z (µm)',ylabel='Optical amplitude (√W)'); ax.legend()
+        ax.set(xlabel='z (µm)',ylabel=translate('Optical amplitude (√W)',t("EN","CN"))); ax.legend()
         st.pyplot(fig); plt.close(fig)
-        st.dataframe(result['residual_history'],hide_index=True)
+        st.dataframe(present(result['residual_history'],t),hide_index=True)
         data=io.StringIO()
         fields=['electron_density_cm3','hole_density_cm3','potential_V','electric_field_V_cm','temperature_K','photon_density_cm3']
         np.savetxt(data,np.column_stack([z]+[result[k] for k in fields]),delimiter=',',header='z_um,'+','.join(fields),comments='')
@@ -214,7 +216,7 @@ def validation_view(folder,t):
     else:
         st.warning(t('Validation is incomplete: one or more numerical checks failed. Review the table and solver diagnostics.',
                      '验证未完成：一项或多项数值检查未通过。请审阅下表及求解器诊断。'))
-    st.dataframe(report['checks'],hide_index=True)
+    st.dataframe(present(report['checks'],t),hide_index=True)
     st.download_button(t('Download validation report','下载验证报告'),path.read_bytes(),
                        'validation.json','application/json',key=f'validation_report_{folder.name}')
     for name in ('reference_comparison.csv','grid_refinement.csv','current_sweep.csv','coupling_history.csv'):
@@ -260,7 +262,7 @@ def render_workspace(c,t,workspace='simulator'):
         return
     if st.session_state.get('simulator_workspace') not in (1,2,3):
         st.session_state['simulator_workspace']=1
-    choice=st.radio(t('Solver','求解器'),[1,2,3],format_func=lambda i:names[i],key='simulator_workspace',horizontal=True)
+    choice=language_choice('radio',t('Solver','求解器'),[1,2,3],format_func=lambda i:names[i],key='simulator_workspace',horizontal=True,t=t)
     kind=['mesh','fields','longitudinal','coupled'][choice]
     transverse=dict(lasers_root=detect_lasers(),mesh_job=None,temperature=float(c['operating']['T0_K']),
         p_potential=.57724,frequency=1.934e14,em_drive=0.,iterations=15,tolerance=1e-4,configuration=deepcopy(c))
@@ -289,7 +291,7 @@ def render_workspace(c,t,workspace='simulator'):
                 decode_configuration(json.dumps(dict(schema_version=1,kind=kind,settings=settings)),kind,defaults)
                 start_job(kind,settings); st.rerun()
             except (ValueError,OSError,TypeError) as ex:
-                st.error(str(ex))
+                st.error(error_text(ex,t))
     with results_tab:
         st.markdown(t('#### Visualization & results','#### 可视化与结果'))
         st.caption(t('Select a saved run below. New simulations are started in Configure & run; use Refresh job results when a run finishes.',
@@ -297,14 +299,14 @@ def render_workspace(c,t,workspace='simulator'):
         example=Path(__file__).resolve().parent/'validation/solver_baseline'/kind
         use_example=False
         if choice in (2,3) and (example/'validation.json').exists():
-            use_example=st.radio(t('Result source','结果来源'),[False,True],
+            use_example=language_choice('radio',t('Result source','结果来源'),[False,True],
                 format_func=lambda value:t('Included validation example','内置验证示例') if value else t('My simulation runs','我的仿真运行'),
-                index=0 if read_jobs(kind) else 1,horizontal=True,key=f'result_source_{kind}')
+                index=0 if read_jobs(kind) else 1,horizontal=True,key=f'result_source_{kind}',t=t)
         if use_example:
             st.info(t('Included numerical validation example. Its saved inputs are independent of your current device settings.',
                       '内置数值验证示例，其保存的输入独立于当前器件设置。'))
             with st.expander(t('Validation example inputs','验证示例输入')):
-                st.json(json.loads((example/'request.json').read_text(encoding='utf-8')))
+                st.json(present(json.loads((example/'request.json').read_text(encoding='utf-8')),t))
             selected=(example,{'state':'candidate'})
         else:
             selected=jobs_panel(kind,t)
@@ -327,7 +329,7 @@ def render_workspace(c,t,workspace='simulator'):
         if choice==0:
             mesh_view(folder/'mesh',t)
             with st.expander(t('Mesh details','网格详情')):
-                st.json(json.loads((folder/'mesh.json').read_text()))
+                st.json(present(json.loads((folder/'mesh.json').read_text()),t))
             st.download_button(t('Download mesh package','下载网格包'),(folder/'mesh.zip').read_bytes(),'mesh.zip')
         elif choice==1:
             render_spatial_result(folder,t)
@@ -340,7 +342,7 @@ def render_workspace(c,t,workspace='simulator'):
                              '外层光热残差达标，仍需审阅内部求解器收敛性。'))
             else:
                 st.warning(t('Feedback did not converge within the iteration limit.','反馈在迭代上限内未收敛。'))
-            st.dataframe(report['history'],hide_index=True)
+            st.dataframe(present(report['history'],t),hide_index=True)
             st.line_chart({'Heat residual':[row['heat_residual'] for row in report['history']]})
             st.download_button(t('Save coupling report','保存耦合报告'),(folder/'coupling.json').read_bytes(),'coupling.json')
             iteration=st.selectbox(t('Inspect feedback iteration','查看反馈迭代'),[r['folder'] for r in report['history']],index=len(report['history'])-1)

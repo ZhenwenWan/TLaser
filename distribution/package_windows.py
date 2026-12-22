@@ -7,7 +7,7 @@ import shutil
 import zipfile
 
 HERE = Path(__file__).resolve().parent
-VERSION = '2026.12.21'
+VERSION = '2026.12.22'
 
 
 def prepare(bundle):
@@ -89,7 +89,9 @@ installed inside `.venv/Lib/site-packages`. No Python runtime is bundled.
 
 def archive(bundle, output):
     manifest = json.loads((bundle / 'application_manifest.json').read_text(encoding='utf-8'))
-    allowed_python = set(manifest['public_bootstraps'])
+    if manifest.get('public_sources') and manifest.get('distribution')!='public_source':
+        raise ValueError('Public implementation sources require an explicit public_source distribution')
+    allowed_python = set(manifest['public_bootstraps']) | set(manifest.get('public_sources',[]))
     files = []
     for path in bundle.rglob('*'):
         if not path.is_file():
@@ -113,7 +115,8 @@ def archive(bundle, output):
         for path in sorted(files):
             z.write(path, manifest['application'] + '/' + path.relative_to(bundle).as_posix())
     result = {'archive': output.name, 'bytes': output.stat().st_size, 'files': len(files),
-        'sha256': hashlib.sha256(output.read_bytes()).hexdigest(), 'compiled_modules': len(manifest['compiled_sha256'])}
+        'sha256': hashlib.sha256(output.read_bytes()).hexdigest(), 'compiled_modules': len(manifest['compiled_sha256']),
+        'public_source_modules':len(manifest.get('public_sources',[]))}
     output.with_suffix('.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
     print(json.dumps(result, indent=2))
 

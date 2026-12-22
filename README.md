@@ -54,10 +54,23 @@ An occupied port is rejected. Local edits are preserved by the optional updater.
 Normal launches use the local checkout without network access or training-framework
 imports. Use `-Update` for an authenticated update (15-second fetch timeout).
 Bundled predictions use numerically equivalent NumPy inference; training still
-uses PyTorch. The source repository is private; public pages contain guides and
-validation summaries without repository or clone links.
+uses PyTorch. Source code is public at [TLaser](https://github.com/ZhenwenWan/TLaser)
+and [PDetector](https://github.com/ZhenwenWan/PDetector). The project pages provide
+source ZIPs, clone/install instructions and the ready-to-install Windows app package.
+
+TLaser 与 PDetector 的源代码均已重新公开。中英文项目页面提供源码 ZIP、克隆与
+安装说明，以及 Windows 应用安装包。
 
 ## TLaser1D
+
+The expanded sidebar contains Simulator, PINN surrogate, Calibrator and Inverse
+designer navigation, language selection and the current device summary. Language
+changes preserve the applied device and selected workspace. App labels, notes,
+tables and chart titles follow the selected language.
+
+展开的侧栏提供模拟器、PINN 代理模型、参数标定和逆向设计菜单、语言选择与当前
+器件摘要。切换语言会保留已应用器件及当前工作区；界面标签、说明、表格与图表标题
+使用所选语言。
 
 Edit n-cladding, n-waveguide, active, p-waveguide and p-cladding layers; save/load
 the complete versioned JSON case. Inspect voltage-selectable potential, carriers,

@@ -3,15 +3,18 @@ import json
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
+from ui_language import language_choice
+from ui_language import present,error_text,translate,progress_text
 from cae_mesh import read_mesh
 
 def section_view(folder,t):
     model=json.loads((folder/'section.json').read_text(encoding='utf-8'))
     points,tri,bodies=read_mesh(folder/'mesh')
     view=st.radio(t('Mesh view','网格视图'),['2D','3D'],horizontal=True,key='mesh_view')
-    parts={p['body']:p['name'] for p in model['polygons']}
-    visible=st.multiselect(t('Visible parts','可见部件'),list(parts),default=list(parts),
-        format_func=lambda i:parts[i],key='section_visible_parts')
+    from cad_dimensions import NAMES_CN
+    parts={p['body']:(NAMES_CN[p['body']-1] if t('EN','CN')=='CN' else p['name']) for p in model['polygons']}
+    visible=language_choice('multiselect',t('Visible parts','可见部件'),list(parts),default=list(parts),
+        format_func=lambda i:parts[i],key='section_visible_parts',t=t)
     edges=st.toggle(t('Element edges','单元边线'),value=True,key='mesh_edges')
     keep=np.isin(bodies,visible);tri=tri[keep];bodies=bodies[keep]
     if not len(tri):

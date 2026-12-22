@@ -19,7 +19,7 @@ HERE=Path(__file__).resolve().parent
 TLASER_ROOT_MODULES=['cad_dimensions','cae_coupling','cae_elmer','cae_fields','cae_jobs',
     'cae_mesh','cae_section','cae_tetra','cae_training','cae_ui','cae_validation',
     'cae_worker','cae_workspace','device_geometry','device_model','device_sections',
-    'device_ui','device_workflow','mesh_grading','mesh_ui','section_ui','tetra_ui']
+    'device_ui','device_workflow','mesh_grading','mesh_ui','section_ui','tetra_ui','ui_language']
 
 
 def replace_function(source,name,replacement):

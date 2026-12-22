@@ -5,6 +5,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import streamlit as st
+from ui_language import language_choice
+from ui_language import present,error_text,progress_text
 from .config import config_id,fingerprint,FEATURES
 from .store import WORKSPACE,save_run,history,write_json
 from .ui import ROOT,active_model,json_at,fresh_folder
@@ -16,13 +18,7 @@ from .review import (model_identity,verify_model,measurement_rows,edited_measure
 
 def progress(t):
     def show(message):
-        value=str(message)
-        for en,cn in [('train device','训练器件'),('validation device','验证器件'),('test device','测试器件'),
-            ('Model accepted:','模型已接受：'),('validation','验证'),
-            ('Rechecking fitted parameters with the independent coupled simulator','使用独立耦合模拟器复核拟合参数'),
-            ('Experiment ','实验 '),(': independent simulator solve','：独立模拟器求解')]:
-            value=value.replace(en,t(en,cn))
-        st.caption(value)
+        st.caption(progress_text(message,t))
     return show
 
 
@@ -105,9 +101,9 @@ def display_curve(result,t,key='simulation'):
     with details:
         table=pd.DataFrame([{t('Voltage (V)','电压 (V)'):p['voltage_V'],t('Current (mA)','电流 (mA)'):p['current_A']*1e3,
             t('Total power (mW)','总光功率 (mW)'):p['optical_power_W']*1e3,t('Peak temperature (K)','最高温度 (K)'):p['peak_temperature_K']} for p in result['points']])
-        st.dataframe(table,hide_index=True,width='stretch')
+        st.dataframe(present(table,t),hide_index=True,width='stretch')
         with st.expander(t('Convergence and conservation at selected bias','所选偏压的收敛与守恒')):
-            st.json(selected['diagnostics'],expanded=False)
+            st.json(present(selected['diagnostics'],t),expanded=False)
         with st.container(horizontal=True):
             st.download_button(t('Result JSON','结果 JSON'),json.dumps(result,indent=2,allow_nan=False),'tlaser1d_result.json','application/json',key=key+'_json')
             st.download_button(t('LIV CSV','LIV CSV'),curve_csv(result),'tlaser1d_liv.csv','text/csv',key=key+'_csv')
@@ -117,7 +113,7 @@ def display_curve(result,t,key='simulation'):
             from .plots import overview
             from tempfile import TemporaryDirectory
             with TemporaryDirectory() as temporary:
-                path=overview(result,temporary)
+                path=overview(result,temporary,st.session_state.laser1d_language)
                 for ext in ('png','svg'):
                     st.download_button(ext.upper(),path.with_suffix('.'+ext).read_bytes(),'tlaser1d_overview.'+ext,
                         'image/png' if ext=='png' else 'image/svg+xml',key=key+'_'+ext)
@@ -127,8 +123,8 @@ def simulator(c,t):
     st.subheader(t('Simulator','模拟器'))
     device_inputs(c,t)
     with st.container(border=True):
-        engine=st.selectbox(t('Prediction engine','预测引擎'),['Physics','PINN'],
-            format_func=lambda value:t('Native simulator','原生模拟器') if value=='Physics' else t('Learned PINN','已学习的 PINN'),key='laser1d_engine')
+        engine=language_choice('selectbox',t('Prediction engine','预测引擎'),['Physics','PINN'],
+            format_func=lambda value:t('Native simulator','原生模拟器') if value=='Physics' else t('Learned PINN','已学习的 PINN'),key='laser1d_engine',t=t)
         st.caption(t('Run uses the applied inputs above. An incompatible PINN case falls back to native physics.',
             '运行使用上方已应用的输入。与 PINN 不兼容的器件将回退到原生物理求解。'))
         if st.button(t('Run simulation','运行模拟'),type='primary'):
@@ -146,7 +142,7 @@ def simulator(c,t):
                 if engine=='Physics' or reason:
                     from .physics import solve_curve
                     if reason:
-                        st.warning(t('Falling back to physics: ','回退到物理模拟：')+reason)
+                        st.warning(t('Falling back to physics: ','回退到物理模拟：')+error_text(reason,t))
                     result=solve_curve(c,progress(t))
                     if reason:
                         result['fallback_reason']=reason
@@ -156,7 +152,7 @@ def simulator(c,t):
     saved=history('simulations')
     if saved:
         with st.expander(t('Saved simulation history','已保存的模拟历史')):
-            selected=st.selectbox(t('Saved run','已保存运行'),[str(p) for p in saved],format_func=lambda p:Path(p).parent.name)
+            selected=language_choice('selectbox',t('Saved run','已保存运行'),[str(p) for p in saved],format_func=lambda p:Path(p).parent.name,key='choice_ui_workspaces_154',t=t)
             if st.button(t('Restore selected result','恢复所选结果')):
                 st.session_state.laser1d_result=json_at(selected)
     if 'laser1d_result' not in st.session_state and (ROOT/'results/example/result.json').exists():
@@ -186,7 +182,7 @@ def surrogate(c,t):
             (st.success if model.meta['accepted'] else st.warning)(t('Active model passed held-out gates','当前模型已通过留出验证门限') if model.meta['accepted'] else t('Model rejected; native fallback remains available','模型未通过验证，仍可使用原生求解'))
             feature_table(model.meta['base_config'],model.meta['domain'],t)
             with st.expander(t('Full acceptance evidence','完整接受证据')):
-                st.json({k:model.meta[k] for k in ['domain','split_counts','validation','independent_test','field_status']},expanded=False)
+                st.json(present({k:model.meta[k] for k in ['domain','split_counts','validation','independent_test','field_status']},t),expanded=False)
             path=st.session_state.get('laser1d_model_path')
             if path and Path(path).exists():
                 st.download_button(t('Export numeric model ZIP','导出数值模型 ZIP'),Path(path).read_bytes(),'tlaser1d_model.zip','application/zip')
@@ -204,8 +200,8 @@ def training_controls(c,model,t):
     from .dataset import generate
     st.caption(t('Training uses the applied simulation device as the reference. Choose one or two learned parameters; all other inputs stay fixed.',
         '训练以已应用的仿真器件为参考。选择一至两个学习参数，其余输入保持固定。'))
-    keys=st.multiselect(t('Learned parameters','学习参数'),list(FEATURES),default=['internal_loss_m1'],max_selections=2,
-        format_func=lambda k:label(k,t),key='laser1d_train_features')
+    keys=language_choice('multiselect',t('Learned parameters','学习参数'),list(FEATURES),default=['internal_loss_m1'],max_selections=2,
+        format_func=lambda k:label(k,t),key='laser1d_train_features',t=t)
     with st.form('laser1d_train_form',border=True):
         domain={}
         left,right=st.columns(2)
@@ -360,9 +356,9 @@ def calibration_workspace(c,t):
             st.warning(t('These known device inputs are incompatible with the active model. Import a matching model or compatible data before fitting.',
                 '已知器件输入与当前模型不兼容。拟合前请导入匹配模型或兼容数据。'))
         with st.expander(t('Known device metadata','已知器件元数据')):
-            st.json(measurement['known_config'],expanded=False)
-        selected=st.multiselect(t('Unknown parameters to estimate','待估计未知参数'),list(model.meta['domain']),
-            default=list(model.meta['domain'])[:1],format_func=lambda key:label(key,t),key='laser1d_fit_features')
+            st.json(present(measurement['known_config'],t),expanded=False)
+        selected=language_choice('multiselect',t('Unknown parameters to estimate','待估计未知参数'),list(model.meta['domain']),
+            default=list(model.meta['domain'])[:1],format_func=lambda key:label(key,t),key='laser1d_fit_features',t=t)
         with st.form('laser1d_fit_form',border=True):
             bounds={}
             a,b=st.columns(2)
@@ -415,8 +411,8 @@ def calibration_results(report,t,allow_apply):
         st.metric(t('Native power RMS error','原生复核光功率 RMS 误差'),f"{report['physics_error']['power_rms']*100:.5f}%",border=True)
         st.metric(t('Local sensitivity rank','局部敏感度秩'),f"{report['rank']} / {len(report['selected'])}",border=True)
         st.metric(t('Fit evaluations','拟合评估次数'),report['evaluations'],border=True)
-    st.dataframe(pd.DataFrame([{t('Parameter','参数'):label(k,t),t('Initial','初值'):report['measurement']['known_config'][k],
-        t('Estimated','估计值'):report['estimated_config'][k],t('Local σ','局部 σ'):report['local_sigma'][k]} for k in report['selected']]),hide_index=True,width='stretch')
+    st.dataframe(present(pd.DataFrame([{t('Parameter','参数'):label(k,t),t('Initial','初值'):report['measurement']['known_config'][k],
+        t('Estimated','估计值'):report['estimated_config'][k],t('Local σ','局部 σ'):report['local_sigma'][k]} for k in report['selected']]),t),hide_index=True,width='stretch')
     if report['at_bound']:
         st.warning(t('An estimate touches a search bound; the local uncertainty is limited.','估计值接近搜索边界，局部不确定度的解释受限。'))
     curves([(t('Measured / target data','测量 / 目标数据'),report['measurement']['points']),
@@ -432,7 +428,7 @@ def calibration_results(report,t,allow_apply):
     st.caption(t('Residuals above use measurement uncertainty only. The fit itself also accounts for held-out surrogate RMS error. Local sensitivity does not establish global uniqueness.',
         '上图残差仅按测量不确定度归一化；拟合本身还计入留出代理模型 RMS 误差。局部敏感度不证明全局唯一性。'))
     with st.expander(t('Sensitivity and acceptance details','敏感度与接受详情')):
-        st.json({k:report[k] for k in ['rank','singular_values','physics_error','weighted_residuals']},expanded=False)
+        st.json(present({k:report[k] for k in ['rank','singular_values','physics_error','weighted_residuals']},t),expanded=False)
     if st.button(t('Apply accepted fitted device','应用已接受的拟合器件'),disabled=not (report['accepted'] and allow_apply)):
         st.session_state.laser1d_config=deepcopy(report['estimated_config'])
         st.session_state.laser1d_config_revision+=1
@@ -501,8 +497,8 @@ def inverse_workspace(c,t):
         if delivered.exists():
             saved.insert(0,delivered)
         if saved:
-            selected=st.selectbox(t('Saved campaigns','已保存实验任务'),[str(p.parent) for p in saved],
-                format_func=lambda p:t('Delivered three-experiment example','内置三次实验示例') if Path(p)==delivered.parent else Path(p).name,key='laser1d_saved_campaign')
+            selected=language_choice('selectbox',t('Saved campaigns','已保存实验任务'),[str(p.parent) for p in saved],
+                format_func=lambda p:t('Delivered three-experiment example','内置三次实验示例') if Path(p)==delivered.parent else Path(p).name,key='laser1d_saved_campaign',t=t)
             if st.button(t('Open campaign','打开实验任务')):
                 if Path(selected)==delivered.parent:
                     from shutil import copytree
@@ -552,13 +548,13 @@ def campaign_results(campaign,path,t):
         st.plotly_chart(fig,width='stretch',key='inverse_scores')
         feedback={'accepted':t('Accepted','已接受'),'rejected_by_heldout_gate':t('Rejected by held-out gate','留出门限拒绝'),
             'pending':t('Pending','待处理'),'failed':t('Failed','失败')}
-        st.dataframe(pd.DataFrame([{t('Experiment','实验'):r['iteration'],t('Predicted score (%)','预测得分 (%)'):r['predicted_score']*100,
-            t('Verified score (%)','复核得分 (%)'):r['verified_score']*100,t('Model update','模型更新'):feedback.get(r['feedback'],r['feedback'])} for r in rows]),hide_index=True,width='stretch')
+        st.dataframe(present(pd.DataFrame([{t('Experiment','实验'):r['iteration'],t('Predicted score (%)','预测得分 (%)'):r['predicted_score']*100,
+            t('Verified score (%)','复核得分 (%)'):r['verified_score']*100,t('Model update','模型更新'):feedback.get(r['feedback'],r['feedback'])} for r in rows]),t),hide_index=True,width='stretch')
         model_path=path/campaign['active_model']
         from .inference import load
         model=load(model_path)
-        st.dataframe(pd.DataFrame([{t('Design parameter','设计参数'):label(key,t),t('Best verified value','最佳复核值'):best['configuration'][key],
-            t('Lower limit','下限'):lo,t('Upper limit','上限'):hi} for key,(lo,hi) in model.meta['domain'].items()]),hide_index=True,width='stretch')
+        st.dataframe(present(pd.DataFrame([{t('Design parameter','设计参数'):label(key,t),t('Best verified value','最佳复核值'):best['configuration'][key],
+            t('Lower limit','下限'):lo,t('Upper limit','上限'):hi} for key,(lo,hi) in model.meta['domain'].items()]),t),hide_index=True,width='stretch')
         exp_path=(path/best['path']).resolve()
         if not exp_path.is_relative_to(path.resolve()):
             raise ValueError(t('Invalid experiment path','无效实验路径'))

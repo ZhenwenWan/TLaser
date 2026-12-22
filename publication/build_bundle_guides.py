@@ -18,7 +18,7 @@ def pdetector(cn):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--tlaser',type=Path,required=True)
-    parser.add_argument('--pdetector',type=Path,required=True)
+    parser.add_argument('--pdetector',type=Path)
     parser.add_argument('--pages',type=Path,required=True)
     args=parser.parse_args()
     root=Path(__file__).resolve().parent
@@ -28,7 +28,8 @@ if __name__=='__main__':
         (args.tlaser/f'TLaser1D_User_Guide_{lang}.md').write_text(one,encoding='utf-8')
         three=(root/'static'/('TLaser_User_Manual'+('_CN' if cn else '')+'.md')).read_text(encoding='utf-8')
         (args.tlaser/f'TLaser3D_User_Guide_{lang}.md').write_text(three,encoding='utf-8')
-        (args.pdetector/f'User_Guide_{lang}.md').write_text(pdetector(cn),encoding='utf-8')
+        if args.pdetector:
+            (args.pdetector/f'User_Guide_{lang}.md').write_text(pdetector(cn),encoding='utf-8')
         (args.pages/'Projects/PDetector'/f'User_Guide_{lang}.md').write_text(pdetector(cn),encoding='utf-8')
-    for bundle,app in [(args.tlaser,'TLaser'),(args.pdetector,'PDetector')]:
+    for bundle,app in [(args.tlaser,'TLaser')]+([(args.pdetector,'PDetector')] if args.pdetector else []):
         (bundle/'README_FIRST.md').write_text(f'# {app}\n\nWindows x64 · CPython 3.12\n\n1. Install Python 3.12 x64 / 安装 64 位 Python 3.12。\n2. Double-click Install.cmd / 双击 Install.cmd。\n3. Double-click Start_*.cmd / 双击相应 Start_*.cmd。\n\nRead the included English or Chinese User Guide for full instructions.\n请阅读随附的中英文 User Guide 获取完整说明。\n',encoding='utf-8')

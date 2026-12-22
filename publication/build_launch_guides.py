@@ -36,5 +36,5 @@ for cn in (False,True):
     pdf=OUT/(name+'.pdf')
     SimpleDocTemplate(str(pdf),pagesize=(595,842),leftMargin=48,rightMargin=48,topMargin=42,bottomMargin=42,title=title,author='TLaser').build(flow)
     extracted='\n'.join(p.extract_text() for p in PdfReader(pdf).pages)
-    assert 'github.com' not in extracted and 'git clone' not in extracted
-    print(name,len(PdfReader(pdf).pages),'page(s), privacy check passed')
+    assert 'github.com/ZhenwenWan/TLaser' in extracted
+    print(name,len(PdfReader(pdf).pages),'page(s), public source guidance present')

@@ -4,6 +4,8 @@ import json
 import numpy as np
 import matplotlib.pyplot as plt
 import streamlit as st
+from ui_language import language_choice
+from ui_language import present,error_text,translate,progress_text
 from device_model import (default_config, validate_config, dumps, loads, surrogate_inputs,
                           DESIGN_BOUNDS, PHYSICAL_BOUNDS, PHYSICAL_UNITS)
 from device_geometry import geometry_3d
@@ -49,7 +51,7 @@ def render_device_workflow(surrogate, lang):
         try:
             surrogate = ValidatedSurrogate(job_path(selected))
         except (OSError, ValueError, KeyError) as ex:
-            st.error(str(ex))
+            st.error(error_text(ex,t))
             surrogate = None
     tabs = st.tabs([t('Geometry','几何'),t('Mesh','网格'),t('Simulator','仿真'),
                     'PINN',t('Prediction','预测'),t('Calibration','标定')])
@@ -94,7 +96,7 @@ def render_device_model(c, lang, t):
                     st.session_state.pop(f"ridge_{key}", None)
                 st.rerun()
             except (ValueError, TypeError) as ex:
-                st.error(str(ex))
+                st.error(error_text(ex,t))
         st.download_button(t("Save configuration", "保存配置"), dumps(c), "tlaser_device.json", "application/json")
 
     from cad_dimensions import DIMENSIONS, NAMES_CN, defaults, validate, reference
@@ -123,7 +125,7 @@ def render_device_model(c, lang, t):
                 st.session_state.ridge_fit=None;st.session_state.ridge_applied=False
                 st.rerun()
             except (ValueError,TypeError) as ex:
-                st.error(str(ex))
+                st.error(error_text(ex,t))
     with view:
         with st.expander(t('View','视图')):
             true_scale = st.toggle(t("True proportions", "真实比例"), value=True, key="ridge_true_scale")
@@ -149,10 +151,10 @@ def render_device_model(c, lang, t):
             with st.expander(t("Original / estimated device comparison", "原始 / 估计器件对比"), expanded=True):
                 st.caption(t("Geometry was held fixed: the original and estimated outlines are identical.",
                              "几何尺寸固定：原始和估计配置的轮廓相同。"))
-                st.table([{"Parameter / 参数": k, "Original / 原始": fit["original"]["physical"][k],
+                st.table(present([{"Parameter / 参数": k, "Original / 原始": fit["original"]["physical"][k],
                            "Estimated / 估计": fit["estimated"]["physical"][k],
                            "Change / 变化": fit["estimated"]["physical"][k]-fit["original"]["physical"][k]}
-                          for k in PHYSICAL_BOUNDS])
+                          for k in PHYSICAL_BOUNDS],t))
 
 
 
@@ -175,11 +177,12 @@ def render_prediction(c, surrogate, t):
 
     st.caption(t('Predict performance using the active model or compare with the simulator.',
                  '使用当前模型预测性能，或与模拟器对比。'))
-    backend = st.radio(t("Prediction source", "预测来源"),
-                       ["Trained PINN / 已训练 PINN" if hasattr(surrogate, "physical") else "Nominal PINN / 标称 PINN",
-                        "Physical simulator / 物理模拟器"], horizontal=True)
+    backend = language_choice('radio',t("Prediction source", "预测来源"),
+                       ["model", "physics"], horizontal=True, key="ridge_prediction_source",
+                       format_func=lambda value:t("Physical simulator","物理模拟器") if value=="physics" else
+                       (t("Trained PINN","已训练 PINN") if hasattr(surrogate,"physical") else t("Nominal PINN","标称 PINN")),t=t)
     try:
-        if not backend.startswith("Physical"):
+        if backend != "physics":
             if surrogate is None:
                 st.warning(t("Nominal surrogate is unavailable. Choose the physical simulator.",
                              "标称代理模型不可用，请选择物理模拟器。"))
@@ -201,7 +204,7 @@ def render_prediction(c, surrogate, t):
                          "模拟器使用已接受的拟合常数。" if applied else "模拟器使用当前配置中的常数。"))
         a, b, cc = st.columns(3)
         a.metric(t("Both-facet power", "双端面总光功率"), f"{power*1000:.3f} mW")
-        b.metric("WPE", f"{wpe*100:.3f}%")
+        b.metric(t("Wall-plug efficiency","电光转换效率"), f"{wpe*100:.3f}%")
         cc.metric(t("Terminal current", "端口电流"), f"{current:.4f} A")
         fig, axes = plt.subplots(1, 2, figsize=(10, 3))
         axes[0].plot(z, n/1e18); axes[0].set(xlabel="z (µm)", ylabel="N (10¹⁸ cm⁻³)")
@@ -209,7 +212,7 @@ def render_prediction(c, surrogate, t):
         style_plot(fig, axes)
         fig.tight_layout(); st.pyplot(fig); plt.close(fig)
     except (ValueError, RuntimeError) as ex:
-        st.error(str(ex))
+        st.error(error_text(ex,t))
     return
 
 
@@ -220,8 +223,9 @@ def render_calibration(c, t):
         st.write(t('The current inverse workflow fits the physical simulator to active-current L-I-V data. A verified ML inverse model is not connected yet.',
                    '当前反演流程用有源区电流 L-I-V 数据拟合物理模拟器，尚未接入经过验证的 ML 逆模型。'))
         st.write(t('Terminal-current data require a conversion model before fitting.', '端口电流数据需先通过转换模型处理再拟合。'))
-    source = st.radio(t("Measurement source", "测量来源"), ["Upload JSON / 上传 JSON", "Synthetic demo / 合成演示"], horizontal=True)
-    measurement = st.file_uploader(t("Measured LIV JSON", "测量 LIV JSON"), type=["json"], key="ridge_measurement") if source.startswith("Upload") else None
+    source = language_choice('radio',t("Measurement source", "测量来源"), ["upload", "demo"], horizontal=True, key="ridge_measurement_source",
+                      format_func=lambda value:t("Upload JSON","上传 JSON") if value=="upload" else t("Synthetic demo","合成演示"),t=t)
+    measurement = st.file_uploader(t("Measured LIV JSON", "测量 LIV JSON"), type=["json"], key="ridge_measurement") if source=="upload" else None
     template = {"current_semantics": "active_region", "current_A": [.05, .1, .2, .3, .4],
                 "voltage_V": [1.5]*5, "optical_power_W": [.001]*5,
                 "metadata": {**c["geometry"], **c["optical"], "T0": c["operating"]["T0_K"], "source": "replace_example_values"}}
@@ -231,7 +235,7 @@ def render_calibration(c, t):
                  "建议先选择少量可辨识参数；五参数 LIV 拟合可能不唯一。"))
     if st.button(t("Run calibration", "运行标定"), type="primary"):
         try:
-            if source.startswith("Upload") and measurement is None:
+            if source=="upload" and measurement is None:
                 raise ValueError(t("Upload measurements or choose the synthetic demo.", "请上传测量数据或选择合成演示。"))
             with st.spinner(t("Fitting the selected physical parameters…", "正在拟合所选物理参数…")):
                 data = json.loads(measurement.getvalue()) if measurement else demo_measurements(c, selected)
@@ -239,7 +243,7 @@ def render_calibration(c, t):
                 st.session_state.ridge_applied = False
             st.rerun()
         except (ValueError, TypeError, RuntimeError) as ex:
-            st.error(str(ex))
+            st.error(error_text(ex,t))
     fit = st.session_state.ridge_fit
     if fit:
         st.write(t("Optimizer", "优化器"), fit["message"])
@@ -253,7 +257,7 @@ def render_calibration(c, t):
             st.warning(t("Candidate only: convergence, improvement, bounds, or identifiability checks did not pass. It cannot be applied.",
                          "仅为候选结果：收敛、改善、边界或可辨识性检查未通过，不能应用。"))
         with st.expander(t("Fit diagnostics", "拟合诊断")):
-            st.json({k: fit[k] for k in ("success", "iterations", "acceptance_loss_limit", "bounds_reached", "sensitivity", "insensitive_parameters", "jacobian_condition")})
+            st.json(present({k: fit[k] for k in ("success", "iterations", "acceptance_loss_limit", "bounds_reached", "sensitivity", "insensitive_parameters", "jacobian_condition")},t))
             st.caption(t("Local sensitivity is a diagnostic, not proof of unique identification or measured-device accuracy.",
                          "局部灵敏度仅供诊断，不证明参数唯一性或实测器件精度。"))
         currents = np.asarray(fit["measurements"]["current_A"])
@@ -262,12 +266,12 @@ def render_calibration(c, t):
         order = np.argsort(currents)
         fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
         for ax, field, measured, scale, ylabel in [
-            (axes[0], "power_W", "optical_power_W", 1000, "Power (mW)"),
-            (axes[1], "voltage_V", "voltage_V", 1, "Voltage (V)")]:
-            ax.scatter(currents, np.asarray(fit["measurements"][measured])*scale, label="Measured")
-            ax.plot(currents[order], np.asarray([o[field] for o in before])[order]*scale, label="Original")
-            ax.plot(currents[order], np.asarray([o[field] for o in after])[order]*scale, label="Estimated")
-            ax.set(xlabel="Active current (A)", ylabel=ylabel); ax.legend()
+            (axes[0], "power_W", "optical_power_W", 1000, t("Power (mW)","光功率 (mW)")),
+            (axes[1], "voltage_V", "voltage_V", 1, t("Voltage (V)","电压 (V)"))]:
+            ax.scatter(currents, np.asarray(fit["measurements"][measured])*scale, label=t("Measured","测量"))
+            ax.plot(currents[order], np.asarray([o[field] for o in before])[order]*scale, label=t("Original","原始"))
+            ax.plot(currents[order], np.asarray([o[field] for o in after])[order]*scale, label=t("Estimated","估计"))
+            ax.set(xlabel=t("Active current (A)","有源区电流 (A)"), ylabel=ylabel); ax.legend()
         style_plot(fig, axes)
         fig.tight_layout(); st.pyplot(fig); plt.close(fig)
         if st.button(t("Use fitted constants for simulator prediction", "模拟预测使用拟合常数"), disabled=not fit["acceptable"]):

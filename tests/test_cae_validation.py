@@ -39,9 +39,9 @@ with patch('cae_workspace.read_jobs',return_value=[]), patch('cae_ui.read_jobs',
 """
         app=AppTest.from_string(code,default_timeout=120).run()
         for choice in (2,3):
-            app.radio(key='simulator_workspace').set_value(choice).run()
+            app.radio(key='simulator_workspace__EN').set_value(choice).run()
             self.assertFalse(app.exception)
-            self.assertTrue(app.radio(key='result_source_'+('longitudinal' if choice==2 else 'coupled')).value)
+            self.assertTrue(app.radio(key='result_source_'+('longitudinal' if choice==2 else 'coupled')+'__EN').value)
             self.assertTrue(any('Numerical validation' in m.value for m in app.markdown))
         self.assertTrue(any('Validation is incomplete' in w.value for w in app.warning))
 

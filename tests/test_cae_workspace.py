@@ -59,12 +59,12 @@ class WorkspaceTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertTrue(any('not volume meshing' in c.value for c in app.caption))
         for section in (1,2,3,1,2):
-            app.radio(key='simulator_workspace').set_value(section).run()
+            app.radio(key='simulator_workspace__'+app.session_state.tlaser3d_language).set_value(section).run()
             self.assertFalse(app.exception)
             self.assertTrue(any(b.label=='Run configured task' for b in app.button))
         app.number_input(key='option_longitudinal_nodes').set_value(71).run()
-        app.radio(key='simulator_workspace').set_value(1).run()
-        app.radio(key='simulator_workspace').set_value(2).run()
+        app.radio(key='simulator_workspace__'+app.session_state.tlaser3d_language).set_value(1).run()
+        app.radio(key='simulator_workspace__'+app.session_state.tlaser3d_language).set_value(2).run()
         self.assertEqual(app.number_input(key='option_longitudinal_nodes').value,71)
 
 
