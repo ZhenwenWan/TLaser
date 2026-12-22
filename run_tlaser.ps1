@@ -40,11 +40,13 @@ if (-not $SkipUpdate -and ($Update -or $UpdateOnly)) {
             if (-not $taskFetch.WaitForExit(15000)) {
                 $taskFetch.Kill()
                 Write-Warning 'Update timed out after 15 seconds; using the local revision.'
-                $LASTEXITCODE = 1
+                $taskFetchExitCode = 1
             } else {
-                $LASTEXITCODE = $taskFetch.ExitCode
+                $taskFetchExitCode = $taskFetch.ExitCode
             }
-            if ($LASTEXITCODE -ne 0) {
+            # Keep process results separate from PowerShell's native-command status.
+            # Assigning LASTEXITCODE here shadows later Python results in Windows PowerShell.
+            if ($taskFetchExitCode -ne 0) {
                 Write-Warning 'GitHub could not be reached; using the local revision.'
             } else {
                 $before = & git rev-parse HEAD
