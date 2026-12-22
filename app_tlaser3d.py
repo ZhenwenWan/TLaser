@@ -54,7 +54,7 @@ STRINGS = {
     "EN": {
         "title": "TLaser3D - Digital Twin Control Center",
         "subtitle": "Physics-Informed Reduced-Order Twin for Telecom Diode Lasers",
-        "lang_label": "Language / Select",
+        "lang_label": "Language",
         "mode_label": "Mode Selector",
         "mode_dash": "Live Monitoring & Predictions",
         "mode_calib": "Parameter Calibration Loop",
@@ -103,7 +103,7 @@ STRINGS = {
     "CN": {
         "title": "TLaser3D 数字孪生主控制中心",
         "subtitle": "基于物理信息神经网络（PINN）的通信级半导体激光器实时建模与标定",
-        "lang_label": "Language / 语言选择",
+        "lang_label": "语言",
         "mode_label": "模式选择",
         "mode_dash": "实时状态监测与预测",
         "mode_calib": "内部物性参数在线标定",
@@ -223,7 +223,7 @@ if model_loaded or device_family == txt["device_vcsel"]:
                 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5), facecolor="#0d1117")
 
                 # N(z) plot
-                ax1.plot(z_grid, N_prof / 1e18, color="#ff7b72", linewidth=2.5, label="N(z)")
+                ax1.plot(z_grid, N_prof / 1e18, color="#ff7b72", linewidth=2.5, label=_tr('N(z)'))
                 ax1.set_title(txt["n_title"], color="white", fontsize=11, fontweight="bold")
                 ax1.set_xlabel(_tr("z Position (um)"), color="#8b949e")
                 ax1.set_ylabel(_tr("N (10^18 cm^-3)"), color="#8b949e")
@@ -234,7 +234,7 @@ if model_loaded or device_family == txt["device_vcsel"]:
                     spine.set_color("#30363d")
 
                 # P(z) plot
-                ax2.plot(z_grid, P_prof * 1000.0, color="#64ffda", linewidth=2.5, label="P(z)")
+                ax2.plot(z_grid, P_prof * 1000.0, color="#64ffda", linewidth=2.5, label=_tr('P(z)'))
                 ax2.set_title(txt["p_title"], color="white", fontsize=11, fontweight="bold")
                 ax2.set_xlabel(_tr("z Position (um)"), color="#8b949e")
                 ax2.set_ylabel(_tr("Optical Power (mW)"), color="#8b949e")
@@ -299,11 +299,11 @@ if model_loaded or device_family == txt["device_vcsel"]:
                     return dx * (np.sum(y) - 0.5 * (y[0] + y[-1]))
 
                 # Plot 1: Radial Profiles
-                l1, = ax1.plot(r_grid, N_profile / 1e18, color="#ff7b72", linewidth=2.5, label="N (10^18 cm^-3)")
+                l1, = ax1.plot(r_grid, N_profile / 1e18, color="#ff7b72", linewidth=2.5, label=_tr('N (10^18 cm^-3)'))
                 ax1_twin = ax1.twinx()
-                l2, = ax1_twin.plot(r_grid, I_profile, color="#79c0ff", linewidth=2.0, linestyle="--", label="Injected Current")
-                l3, = ax1_twin.plot(r_grid, mode_profile, color="#64ffda", linewidth=1.5, linestyle=":", label="LP01 Mode")
-                ax1.axvline(x=vcsel_dap/2.0, color="#d29922", linestyle="-.", alpha=0.7, label="Aperture Radius")
+                l2, = ax1_twin.plot(r_grid, I_profile, color="#79c0ff", linewidth=2.0, linestyle="--", label=_tr('Injected Current'))
+                l3, = ax1_twin.plot(r_grid, mode_profile, color="#64ffda", linewidth=1.5, linestyle=":", label=_tr('LP01 Mode'))
+                ax1.axvline(x=vcsel_dap/2.0, color="#d29922", linestyle="-.", alpha=0.7, label=_tr('Aperture Radius'))
 
                 ax1.set_title(txt["vcsel_n_title"], color="white", fontsize=11, fontweight="bold")
                 ax1.set_xlabel(_tr("Radial Position r (um)"), color="#8b949e")
@@ -330,9 +330,9 @@ if model_loaded or device_family == txt["device_vcsel"]:
                     sims_powers.append(out_c["P_opt_mW"])
                     sims_voltages.append(out_c["V_term"])
 
-                ax2.plot(sims_currents, sims_powers, color="#64ffda", linewidth=2.5, label="Power (mW)")
+                ax2.plot(sims_currents, sims_powers, color="#64ffda", linewidth=2.5, label=_tr('Power (mW)'))
                 ax2_twin = ax2.twinx()
-                ax2_twin.plot(sims_currents, sims_voltages, color="#ff7b72", linewidth=2.0, linestyle="--", label="Voltage (V)")
+                ax2_twin.plot(sims_currents, sims_voltages, color="#ff7b72", linewidth=2.0, linestyle="--", label=_tr('Voltage (V)'))
 
                 # Operating point marker
                 ax2.scatter([vcsel_I], [P_opt], color="#64ffda", s=80, edgecolors="white", zorder=5)
@@ -447,8 +447,8 @@ if model_loaded or device_family == txt["device_vcsel"]:
 
                     fig_m, (ax_m1, ax_m2) = plt.subplots(1, 2, figsize=(11, 4.5), facecolor="#0d1117")
 
-                    ax_m1.scatter(mon_currents, mon_P * 1000.0, color="#ff7b72", marker="o", label="Monitored Data")
-                    ax_m1.plot(currents_sim, P_sim * 1000.0, color="#64ffda", linewidth=2.5, label="Manual Slider Fit")
+                    ax_m1.scatter(mon_currents, mon_P * 1000.0, color="#ff7b72", marker="o", label=_tr('Monitored Data'))
+                    ax_m1.plot(currents_sim, P_sim * 1000.0, color="#64ffda", linewidth=2.5, label=_tr('Manual Slider Fit'))
                     ax_m1.set_title(_tr("L-I Fit Comparison (Power)"), color="white", fontsize=10, fontweight="bold")
                     ax_m1.set_xlabel(_tr("Current (A)"), color="#8b949e", fontsize=8)
                     ax_m1.set_ylabel(_tr("Power (mW)"), color="#8b949e", fontsize=8)
@@ -459,8 +459,8 @@ if model_loaded or device_family == txt["device_vcsel"]:
                     for spine in ax_m1.spines.values():
                         spine.set_color("#30363d")
 
-                    ax_m2.scatter(mon_currents, mon_V, color="#ff7b72", marker="o", label="Monitored Data")
-                    ax_m2.plot(currents_sim, V_sim, color="#64ffda", linewidth=2.5, label="Manual Slider Fit")
+                    ax_m2.scatter(mon_currents, mon_V, color="#ff7b72", marker="o", label=_tr('Monitored Data'))
+                    ax_m2.plot(currents_sim, V_sim, color="#64ffda", linewidth=2.5, label=_tr('Manual Slider Fit'))
                     ax_m2.set_title(_tr("V-I Fit Comparison (Voltage)"), color="white", fontsize=10, fontweight="bold")
                     ax_m2.set_xlabel(_tr("Current (A)"), color="#8b949e", fontsize=8)
                     ax_m2.set_ylabel(_tr("Voltage (V)"), color="#8b949e", fontsize=8)
@@ -653,8 +653,8 @@ if model_loaded or device_family == txt["device_vcsel"]:
                     ax_m2.set_facecolor("#172a45")
 
                     # Power plot
-                    ax_m1.scatter(ref_currents, powers_ref, color="#ff7b72", marker="o", label="Target Data")
-                    ax_m1.plot(currents_sim, powers_sim, color="#64ffda", linewidth=2.5, label="Manual Slider Fit")
+                    ax_m1.scatter(ref_currents, powers_ref, color="#ff7b72", marker="o", label=_tr('Target Data'))
+                    ax_m1.plot(currents_sim, powers_sim, color="#64ffda", linewidth=2.5, label=_tr('Manual Slider Fit'))
                     ax_m1.set_title(_tr("L-I Fit Comparison (Power)"), color="white", fontsize=10, fontweight="bold")
                     ax_m1.set_xlabel(_tr("Current (mA)"), color="#8b949e", fontsize=8)
                     ax_m1.set_ylabel(_tr("Power (mW)"), color="#8b949e", fontsize=8)
@@ -665,8 +665,8 @@ if model_loaded or device_family == txt["device_vcsel"]:
                         spine.set_color("#30363d")
 
                     # Voltage plot
-                    ax_m2.scatter(ref_currents, voltages_ref, color="#ff7b72", marker="o", label="Target Data")
-                    ax_m2.plot(currents_sim, voltages_sim, color="#64ffda", linewidth=2.5, label="Manual Slider Fit")
+                    ax_m2.scatter(ref_currents, voltages_ref, color="#ff7b72", marker="o", label=_tr('Target Data'))
+                    ax_m2.plot(currents_sim, voltages_sim, color="#64ffda", linewidth=2.5, label=_tr('Manual Slider Fit'))
                     ax_m2.set_title(_tr("V-I Fit Comparison (Voltage)"), color="white", fontsize=10, fontweight="bold")
                     ax_m2.set_xlabel(_tr("Current (mA)"), color="#8b949e", fontsize=8)
                     ax_m2.set_ylabel(_tr("Voltage (V)"), color="#8b949e", fontsize=8)

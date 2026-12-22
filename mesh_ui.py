@@ -115,7 +115,7 @@ def render_mesh(c,t):
             st.error(t('Mesh generation failed or was cancelled. The previous usable mesh is retained.',
                        '网格生成失败或已取消，保留上一次可用网格。'))
             with st.expander(t('Generation diagnostics','生成诊断')):
-                st.write(jobs[0][2].get('stage',''))
+                st.write(progress_text(jobs[0][2].get('stage',''),t))
                 for name in ('solver.log','worker.log'):
                     path=job_path(jobs[0][0])/name
                     if path.exists(): st.code(path.read_text(encoding='utf-8',errors='replace')[-5000:])

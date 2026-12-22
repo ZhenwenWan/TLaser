@@ -106,7 +106,7 @@ def display_curve(result,t,key='simulation'):
             st.json(present(selected['diagnostics'],t),expanded=False)
         with st.container(horizontal=True):
             st.download_button(t('Result JSON','结果 JSON'),json.dumps(result,indent=2,allow_nan=False),'tlaser1d_result.json','application/json',key=key+'_json')
-            st.download_button(t('LIV CSV','LIV CSV'),curve_csv(result),'tlaser1d_liv.csv','text/csv',key=key+'_csv')
+            st.download_button(t('LIV CSV','LIV 数据 CSV'),curve_csv(result),'tlaser1d_liv.csv','text/csv',key=key+'_csv')
             st.download_button(t('Profile CSV','剖面 CSV'),profile_csv(selected),'tlaser1d_profile.csv','text/csv',key=key+'_profile_csv')
             st.download_button(t('HTML report','HTML 报告'),html_report(result,st.session_state.laser1d_language),'tlaser1d_report.html','text/html',key=key+'_html')
         if result['engine']=='physics' and st.button(t('Prepare PNG / SVG figure','生成 PNG / SVG 图表'),key=key+'_figure'):

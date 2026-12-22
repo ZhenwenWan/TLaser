@@ -84,7 +84,7 @@ class DeviceUITests(unittest.TestCase):
         self.assertEqual([tab.label for tab in app.tabs if tab.label in main], main)
         self.assertIn('Visualization & results',[tab.label for tab in app.tabs])
         self.assertIn('Configure & run',[tab.label for tab in app.tabs])
-        app.session_state["ridge_dimension_table"]={"edited_rows":{0:{"Value":520.}},"added_rows":[],"deleted_rows":[]}
+        app.session_state["ridge_dimension_table__EN"]={"edited_rows":{0:{"Value":520.}},"added_rows":[],"deleted_rows":[]}
         next(b for b in app.button if b.label == "Update device").click().run()
         self.assertFalse(app.exception)
         self.assertEqual(app.session_state["ridge_config"]["geometry"]["L_um"], 520.)
