@@ -1,6 +1,39 @@
 """Presentation translations. Numeric artifacts retain their original schemas."""
 import re
 
+
+def configure_ui_language(language):
+    """Keep browser translation from appending a second language to the UI.
+
+    Streamlit widgets and portal tooltips inherit the document's translate flag.
+    This uses a fixed, app-owned script; no user content is interpolated.
+    """
+    import inspect
+    import streamlit as st
+    locale='zh-CN' if language=='CN' else 'en'
+    html="""<script>
+(() => {
+const doc = document;
+doc.documentElement.lang = '"""+locale+"""';
+doc.documentElement.setAttribute('translate', 'no');
+doc.documentElement.classList.add('notranslate');
+let meta = doc.head.querySelector('meta[name="google"]');
+if (!meta) {
+    meta = doc.createElement('meta');
+    meta.name = 'google';
+    doc.head.appendChild(meta);
+}
+meta.content = 'notranslate';
+})();
+</script>"""
+    if 'unsafe_allow_javascript' in inspect.signature(st.html).parameters:
+        st.html(html,unsafe_allow_javascript=True)
+    else:
+        # Compatibility with the older Streamlit versions allowed by requirements.
+        import streamlit.components.v1 as components
+        components.html(html.replace('const doc = document;','const doc = parent.document;'),height=0,tab_index=-1)
+
+
 TEXT={
  'Language':'语言','English':'英文','Chinese':'中文','Device family':'器件类型','Mode':'模式',
  'True':'是','False':'否','Rs (Ohm)':'串联电阻 Rs (Ω)','Rsh (Ohm)':'并联电阻 Rsh (Ω)',

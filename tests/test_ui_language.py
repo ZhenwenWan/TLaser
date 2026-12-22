@@ -21,6 +21,36 @@ def labels(app):
 
 
 class UILanguageTests(unittest.TestCase):
+    def test_browser_translation_opt_out_follows_each_apps_language(self):
+        with patch('cae_workspace.read_jobs',return_value=[]), \
+             patch('cae_ui.read_jobs',return_value=[]),patch('mesh_ui.read_jobs',return_value=[]):
+            for entry,prefix in [('app_tlaser1d.py','laser1d'),('app_tlaser3d.py','tlaser3d')]:
+                app=AppTest.from_file(str(ROOT/entry),default_timeout=120).run()
+                for language,locale in [('EN','en'),('CN','zh-CN'),('EN','en')]:
+                    current=app.session_state[prefix+'_language']
+                    if current!=language:
+                        app.selectbox(key=prefix+'_language__'+current).set_value(language).run()
+                    self.assertFalse(app.exception,[e.message for e in app.exception])
+                    scripts=[item.proto.srcdoc for item in app.get('iframe')]+[item.proto.body for item in app.get('html')]
+                    self.assertTrue(any("documentElement.lang = '"+locale+"'" in script and
+                        "setAttribute('translate', 'no')" in script and "notranslate" in script for script in scripts))
+                    if language=='EN':
+                        self.assertFalse(any(re.search('[\u4e00-\u9fff]',value) for value in labels(app)))
+
+    def test_large_doping_values_are_editable_as_scientific_floats(self):
+        app=AppTest.from_file(str(ROOT/'app_tlaser1d.py'),default_timeout=120).run()
+        for language in ['EN','CN']:
+            if language=='CN':app.selectbox(key='laser1d_language__EN').set_value('CN').run()
+            table=next(frame.value for frame in app.dataframe if 'donor_cm3' in frame.value.columns)
+            self.assertEqual(table['donor_cm3'].dtype.kind,'f')
+            self.assertEqual(table['acceptor_cm3'].dtype.kind,'f')
+            self.assertEqual(table['donor_cm3'].iloc[0],.5)
+            self.assertEqual(table['acceptor_cm3'].iloc[-1],.5)
+        app.session_state['laser1d_layers_0__CN_scaled']={'edited_rows':{0:{'donor_cm3':.8}},'added_rows':[],'deleted_rows':[]}
+        next(b for b in app.button if b.label=='应用器件输入').click().run()
+        self.assertFalse(app.exception,[e.message for e in app.exception])
+        self.assertEqual(app.session_state.laser1d_config['layers'][0]['donor_cm3'],8e17)
+
     def test_chinese_result_views_translate_nested_diagnostics_and_metadata(self):
         native=json.loads((ROOT/'tlaser1d/results/example/result.json').read_text())
         documents=[native['config'],native['profiles'][-1]['diagnostics'],
