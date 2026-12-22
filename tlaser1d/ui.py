@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import zipfile
 import streamlit as st
+from ui_language import language_choice
 from .config import default_config
 from .store import save_run
 from ui_language import error_text,present
@@ -42,10 +43,11 @@ def main():
     st.set_page_config(page_title='TLaser1D',page_icon=':material/flare:',layout='wide',initial_sidebar_state='expanded')
     st.session_state.setdefault('laser1d_language','EN')
     language=st.session_state.laser1d_language
+    t=lambda en,cn:cn if language=='CN' else en
     st.sidebar.title('TLaser1D')
-    lang=st.sidebar.selectbox('语言' if language=='CN' else 'Language',['EN','CN'],
+    lang=language_choice('selectbox','语言' if language=='CN' else 'Language',['EN','CN'],
         format_func=lambda value:({'EN':'英文','CN':'中文'} if language=='CN' else {'EN':'English','CN':'Chinese'})[value],
-        key='laser1d_language')
+        key='laser1d_language',t=t,_sidebar=True)
     # A language change updates all labels in the same rerun, including the selector.
     if lang!=language:st.rerun()
     t=lambda en,cn:cn if lang=='CN' else en
@@ -57,9 +59,9 @@ def main():
     names=[t('Simulator','模拟器'),t('PINN surrogate','PINN 代理模型'),t('Calibrator','参数标定'),t('Inverse designer','逆向设计')]
     with st.sidebar:
         st.subheader(t('Main menu','主要菜单'))
-        selected=st.radio(t('Choose a workspace','选择工作区'),options,
+        selected=language_choice('radio',t('Choose a workspace','选择工作区'),options,
             format_func=lambda value:f'{options.index(value)+1:02d} · {names[options.index(value)]}',
-            label_visibility='collapsed',key='laser1d_workspace')
+            label_visibility='collapsed',key='laser1d_workspace',t=t)
         descriptions=[
             t('Configure the device and inspect its native response.','配置器件并查看原生仿真响应。'),
             t('Train, review and independently verify a learned model.','训练、审查并独立验证学习模型。'),

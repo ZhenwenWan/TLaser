@@ -3,6 +3,7 @@ import json
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
+from ui_language import language_choice
 from ui_language import present,error_text,translate,progress_text
 from cae_tetra import boundary_faces
 
@@ -11,8 +12,8 @@ def tetra_view(folder,t):
         points,tets,bodies=data['points'],data['tetrahedra'],data['bodies']
     from cad_dimensions import NAMES_CN
     parts=json.loads((folder/'geometry.json').read_text())['parts']
-    visible=st.multiselect(t('Visible parts','可见部件'),list(range(1,len(parts)+1)),
-        default=list(range(1,len(parts)+1)),format_func=lambda i:NAMES_CN[i-1] if t('EN','CN')=='CN' else parts[i-1]['name'],key='tetra_visible_parts')
+    visible=language_choice('multiselect',t('Visible parts','可见部件'),list(range(1,len(parts)+1)),
+        default=list(range(1,len(parts)+1)),format_func=lambda i:NAMES_CN[i-1] if t('EN','CN')=='CN' else parts[i-1]['name'],key='tetra_visible_parts',t=t)
     cut=st.slider(t('Cavity cutaway (%)','腔长剖切 (%)'),1,100,100,key='tetra_cut')
     edges=st.toggle(t('Element edges','单元边线'),value=True,key='tetra_edges')
     centroid=points[tets].mean(axis=1)

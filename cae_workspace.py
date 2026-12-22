@@ -8,6 +8,7 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import streamlit as st
+from ui_language import language_choice
 from ui_language import present,error_text,translate,progress_text
 from cae_jobs import start_job, read_jobs, job_path
 from cae_elmer import detect_lasers
@@ -122,8 +123,8 @@ def configuration_panel(kind,defaults,c,t,allow_restore=True):
                 st.error(t('The configured mesh run is missing or incomplete. Generate it or select another mesh.',
                            '配置的网格运行不存在或尚未完成，请生成或选择其他网格。'))
                 meshes.append(chosen)
-            values[key]=st.selectbox(t('Solver mesh','求解网格'),[None]+meshes,
-                format_func=lambda v:t('Reference mesh01','参考网格 01') if v is None else v[:8],key=widget)
+            values[key]=language_choice('selectbox',t('Solver mesh','求解网格'),[None]+meshes,
+                format_func=lambda v:t('Reference mesh01','参考网格 01') if v is None else v[:8],key=widget,t=t)
         elif key in NUMBERS:
             low,high,en,cn=NUMBERS[key]
             values[key]=st.number_input(t(en,cn),min_value=low,max_value=high,key=widget,
@@ -261,7 +262,7 @@ def render_workspace(c,t,workspace='simulator'):
         return
     if st.session_state.get('simulator_workspace') not in (1,2,3):
         st.session_state['simulator_workspace']=1
-    choice=st.radio(t('Solver','求解器'),[1,2,3],format_func=lambda i:names[i],key='simulator_workspace',horizontal=True)
+    choice=language_choice('radio',t('Solver','求解器'),[1,2,3],format_func=lambda i:names[i],key='simulator_workspace',horizontal=True,t=t)
     kind=['mesh','fields','longitudinal','coupled'][choice]
     transverse=dict(lasers_root=detect_lasers(),mesh_job=None,temperature=float(c['operating']['T0_K']),
         p_potential=.57724,frequency=1.934e14,em_drive=0.,iterations=15,tolerance=1e-4,configuration=deepcopy(c))
@@ -298,9 +299,9 @@ def render_workspace(c,t,workspace='simulator'):
         example=Path(__file__).resolve().parent/'validation/solver_baseline'/kind
         use_example=False
         if choice in (2,3) and (example/'validation.json').exists():
-            use_example=st.radio(t('Result source','结果来源'),[False,True],
+            use_example=language_choice('radio',t('Result source','结果来源'),[False,True],
                 format_func=lambda value:t('Included validation example','内置验证示例') if value else t('My simulation runs','我的仿真运行'),
-                index=0 if read_jobs(kind) else 1,horizontal=True,key=f'result_source_{kind}')
+                index=0 if read_jobs(kind) else 1,horizontal=True,key=f'result_source_{kind}',t=t)
         if use_example:
             st.info(t('Included numerical validation example. Its saved inputs are independent of your current device settings.',
                       '内置数值验证示例，其保存的输入独立于当前器件设置。'))

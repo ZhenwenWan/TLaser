@@ -171,3 +171,25 @@ def configure_matplotlib():
             rcParams['font.family']=[name,'DejaVu Sans']
             break
     rcParams['axes.unicode_minus']=False
+
+
+def language_choice(kind,label,options,*,key,t,_sidebar=False,**settings):
+    """Remount translated browser controls while retaining their canonical values."""
+    import streamlit as st
+    from contextlib import nullcontext
+    options=list(options)
+    if kind=='multiselect':
+        initial=settings.pop('default',[])
+        current=[value for value in st.session_state.get(key,initial) if value in options]
+    else:
+        index=settings.pop('index',0)
+        initial=options[index] if options and index is not None else None
+        current=st.session_state.get(key,initial)
+        if current not in options:current=initial
+    st.session_state[key]=current
+    widget=key+'__'+t('EN','CN')
+    st.session_state[widget]=current
+    def remember():
+        st.session_state[key]=st.session_state[widget]
+    with st.sidebar if _sidebar else nullcontext():
+        return getattr(st,kind)(label,options,key=widget,on_change=remember,**settings)

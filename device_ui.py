@@ -4,6 +4,7 @@ import json
 import numpy as np
 import matplotlib.pyplot as plt
 import streamlit as st
+from ui_language import language_choice
 from ui_language import present,error_text,translate,progress_text
 from device_model import (default_config, validate_config, dumps, loads, surrogate_inputs,
                           DESIGN_BOUNDS, PHYSICAL_BOUNDS, PHYSICAL_UNITS)
@@ -176,10 +177,10 @@ def render_prediction(c, surrogate, t):
 
     st.caption(t('Predict performance using the active model or compare with the simulator.',
                  '使用当前模型预测性能，或与模拟器对比。'))
-    backend = st.radio(t("Prediction source", "预测来源"),
+    backend = language_choice('radio',t("Prediction source", "预测来源"),
                        ["model", "physics"], horizontal=True, key="ridge_prediction_source",
                        format_func=lambda value:t("Physical simulator","物理模拟器") if value=="physics" else
-                       (t("Trained PINN","已训练 PINN") if hasattr(surrogate,"physical") else t("Nominal PINN","标称 PINN")))
+                       (t("Trained PINN","已训练 PINN") if hasattr(surrogate,"physical") else t("Nominal PINN","标称 PINN")),t=t)
     try:
         if backend != "physics":
             if surrogate is None:
@@ -222,8 +223,8 @@ def render_calibration(c, t):
         st.write(t('The current inverse workflow fits the physical simulator to active-current L-I-V data. A verified ML inverse model is not connected yet.',
                    '当前反演流程用有源区电流 L-I-V 数据拟合物理模拟器，尚未接入经过验证的 ML 逆模型。'))
         st.write(t('Terminal-current data require a conversion model before fitting.', '端口电流数据需先通过转换模型处理再拟合。'))
-    source = st.radio(t("Measurement source", "测量来源"), ["upload", "demo"], horizontal=True, key="ridge_measurement_source",
-                      format_func=lambda value:t("Upload JSON","上传 JSON") if value=="upload" else t("Synthetic demo","合成演示"))
+    source = language_choice('radio',t("Measurement source", "测量来源"), ["upload", "demo"], horizontal=True, key="ridge_measurement_source",
+                      format_func=lambda value:t("Upload JSON","上传 JSON") if value=="upload" else t("Synthetic demo","合成演示"),t=t)
     measurement = st.file_uploader(t("Measured LIV JSON", "测量 LIV JSON"), type=["json"], key="ridge_measurement") if source=="upload" else None
     template = {"current_semantics": "active_region", "current_A": [.05, .1, .2, .3, .4],
                 "voltage_V": [1.5]*5, "optical_power_W": [.001]*5,

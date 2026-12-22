@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
 import plotly.graph_objects as go
 import streamlit as st
+from ui_language import language_choice
 from ui_language import present,error_text,translate,progress_text
 from cae_jobs import start_job, read_jobs, job_path, cancel_job
 from cae_elmer import detect_lasers, runtime
@@ -23,8 +24,8 @@ def jobs_panel(kind, t):
         st.caption(t("No saved jobs yet.", "尚无已保存的任务。"))
         return None
     ids = [job[0] for job in jobs]
-    selected = st.selectbox(t("Saved runs", "已保存的运行"), ids, key=f"saved_{kind}",
-                            format_func=lambda key: f"{key[:8]} · {translate(next(j[2]['state'] for j in jobs if j[0]==key),t('EN','CN'))}")
+    selected = language_choice('selectbox',t("Saved runs", "已保存的运行"), ids, key=f"saved_{kind}",
+                            format_func=lambda key: f"{key[:8]} · {translate(next(j[2]['state'] for j in jobs if j[0]==key),t('EN','CN'))}",t=t)
     _, request, status = next(j for j in jobs if j[0] == selected)
     folder = job_path(selected)
     st.write(translate(status["state"],t("EN","CN"))+" · "+progress_text(status["stage"],t))
@@ -74,7 +75,7 @@ def render_spatial_result(folder, t):
     points, triangles, raw=read_vtu(folder/frame)
     phase=st.slider(t("EM phase (degrees)", "电磁相位（度）"),0,360,0,15)
     fields=available_fields(points,triangles,raw,np.deg2rad(phase))
-    name=st.selectbox(t("Spatial field", "空间场量"),list(fields),format_func=lambda value:translate(value,t("EN","CN")))
+    name=language_choice('selectbox',t("Spatial field", "空间场量"),list(fields),format_func=lambda value:translate(value,t("EN","CN")),key='choice_cae_ui_77',t=t)
     values=np.asarray(fields[name])
     st.caption(t("Minimum","最小值")+f" = {np.min(values):.6g} · "+t("Maximum","最大值")+f" = {np.max(values):.6g}")
     logscale=st.checkbox(t("Logarithmic color scale (positive fields)", "对数色标（正值场）"))

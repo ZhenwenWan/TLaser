@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import streamlit as st
+from ui_language import language_choice
 from ui_language import present,error_text,progress_text
 from .config import config_id,fingerprint,FEATURES
 from .store import WORKSPACE,save_run,history,write_json
@@ -122,8 +123,8 @@ def simulator(c,t):
     st.subheader(t('Simulator','模拟器'))
     device_inputs(c,t)
     with st.container(border=True):
-        engine=st.selectbox(t('Prediction engine','预测引擎'),['Physics','PINN'],
-            format_func=lambda value:t('Native simulator','原生模拟器') if value=='Physics' else t('Learned PINN','已学习的 PINN'),key='laser1d_engine')
+        engine=language_choice('selectbox',t('Prediction engine','预测引擎'),['Physics','PINN'],
+            format_func=lambda value:t('Native simulator','原生模拟器') if value=='Physics' else t('Learned PINN','已学习的 PINN'),key='laser1d_engine',t=t)
         st.caption(t('Run uses the applied inputs above. An incompatible PINN case falls back to native physics.',
             '运行使用上方已应用的输入。与 PINN 不兼容的器件将回退到原生物理求解。'))
         if st.button(t('Run simulation','运行模拟'),type='primary'):
@@ -151,7 +152,7 @@ def simulator(c,t):
     saved=history('simulations')
     if saved:
         with st.expander(t('Saved simulation history','已保存的模拟历史')):
-            selected=st.selectbox(t('Saved run','已保存运行'),[str(p) for p in saved],format_func=lambda p:Path(p).parent.name)
+            selected=language_choice('selectbox',t('Saved run','已保存运行'),[str(p) for p in saved],format_func=lambda p:Path(p).parent.name,key='choice_ui_workspaces_154',t=t)
             if st.button(t('Restore selected result','恢复所选结果')):
                 st.session_state.laser1d_result=json_at(selected)
     if 'laser1d_result' not in st.session_state and (ROOT/'results/example/result.json').exists():
@@ -199,8 +200,8 @@ def training_controls(c,model,t):
     from .dataset import generate
     st.caption(t('Training uses the applied simulation device as the reference. Choose one or two learned parameters; all other inputs stay fixed.',
         '训练以已应用的仿真器件为参考。选择一至两个学习参数，其余输入保持固定。'))
-    keys=st.multiselect(t('Learned parameters','学习参数'),list(FEATURES),default=['internal_loss_m1'],max_selections=2,
-        format_func=lambda k:label(k,t),key='laser1d_train_features')
+    keys=language_choice('multiselect',t('Learned parameters','学习参数'),list(FEATURES),default=['internal_loss_m1'],max_selections=2,
+        format_func=lambda k:label(k,t),key='laser1d_train_features',t=t)
     with st.form('laser1d_train_form',border=True):
         domain={}
         left,right=st.columns(2)
@@ -356,8 +357,8 @@ def calibration_workspace(c,t):
                 '已知器件输入与当前模型不兼容。拟合前请导入匹配模型或兼容数据。'))
         with st.expander(t('Known device metadata','已知器件元数据')):
             st.json(present(measurement['known_config'],t),expanded=False)
-        selected=st.multiselect(t('Unknown parameters to estimate','待估计未知参数'),list(model.meta['domain']),
-            default=list(model.meta['domain'])[:1],format_func=lambda key:label(key,t),key='laser1d_fit_features')
+        selected=language_choice('multiselect',t('Unknown parameters to estimate','待估计未知参数'),list(model.meta['domain']),
+            default=list(model.meta['domain'])[:1],format_func=lambda key:label(key,t),key='laser1d_fit_features',t=t)
         with st.form('laser1d_fit_form',border=True):
             bounds={}
             a,b=st.columns(2)
@@ -496,8 +497,8 @@ def inverse_workspace(c,t):
         if delivered.exists():
             saved.insert(0,delivered)
         if saved:
-            selected=st.selectbox(t('Saved campaigns','已保存实验任务'),[str(p.parent) for p in saved],
-                format_func=lambda p:t('Delivered three-experiment example','内置三次实验示例') if Path(p)==delivered.parent else Path(p).name,key='laser1d_saved_campaign')
+            selected=language_choice('selectbox',t('Saved campaigns','已保存实验任务'),[str(p.parent) for p in saved],
+                format_func=lambda p:t('Delivered three-experiment example','内置三次实验示例') if Path(p)==delivered.parent else Path(p).name,key='laser1d_saved_campaign',t=t)
             if st.button(t('Open campaign','打开实验任务')):
                 if Path(selected)==delivered.parent:
                     from shutil import copytree

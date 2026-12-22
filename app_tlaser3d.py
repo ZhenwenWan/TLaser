@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import numpy as np
 import streamlit as st
+from ui_language import language_choice
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -152,21 +153,21 @@ STRINGS = {
 
 # Sidebar inputs
 st.sidebar.markdown("### "+_tr("Language"))
-lang = st.sidebar.selectbox(_tr("Language"), ["EN", "CN"], format_func=lambda value:_tr("English" if value=="EN" else "Chinese"), key="tlaser3d_language", label_visibility="collapsed")
+lang = language_choice('selectbox',_tr("Language"), ["EN", "CN"], format_func=lambda value:_tr("English" if value=="EN" else "Chinese"), key="tlaser3d_language", label_visibility="collapsed",t=t,_sidebar=True)
 st.sidebar.markdown("---")
 
 txt = STRINGS[lang]
 
 # Device Family Selector
 st.sidebar.markdown('### '+('Device' if lang=='EN' else '器件'))
-device_choice = st.sidebar.selectbox(_tr("Device family"), ["eel", "vcsel"], format_func=lambda value:txt["device_"+value], key="tlaser3d_device", label_visibility="collapsed")
+device_choice = language_choice('selectbox',_tr("Device family"), ["eel", "vcsel"], format_func=lambda value:txt["device_"+value], key="tlaser3d_device", label_visibility="collapsed",t=t,_sidebar=True)
 device_family = txt["device_"+device_choice]
 st.sidebar.markdown("---")
 
 # Sidebar App Title
 if device_family == txt["device_vcsel"]:
     st.sidebar.header(txt["mode_label"])
-    mode_choice = st.sidebar.radio(_tr("Mode"), ["monitoring", "calibration"], format_func=lambda value:txt["mode_dash" if value=="monitoring" else "mode_calib"], key="tlaser3d_mode", label_visibility="collapsed")
+    mode_choice = language_choice('radio',_tr("Mode"), ["monitoring", "calibration"], format_func=lambda value:txt["mode_dash" if value=="monitoring" else "mode_calib"], key="tlaser3d_mode", label_visibility="collapsed",t=t,_sidebar=True)
     mode = txt["mode_dash" if mode_choice=="monitoring" else "mode_calib"]
     st.sidebar.markdown("---")
 else:

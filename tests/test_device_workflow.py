@@ -99,13 +99,13 @@ class DeviceUITests(unittest.TestCase):
     def test_demo_fit_apply_and_simulator_prediction(self):
         from streamlit.testing.v1 import AppTest
         app = AppTest.from_file(str(Path(__file__).resolve().parents[1]/"app.py"), default_timeout=90).run()
-        app.radio(key="ridge_measurement_source").set_value("demo").run()
+        app.radio(key="ridge_measurement_source__"+app.session_state.tlaser3d_language).set_value("demo").run()
         next(b for b in app.button if b.label == "Run calibration").click().run()
         self.assertFalse(app.exception)
         self.assertTrue(app.session_state["ridge_fit"]["acceptable"])
         next(b for b in app.button if b.label == "Use fitted constants for simulator prediction").click().run()
         self.assertTrue(app.session_state["ridge_applied"])
-        app.radio(key="ridge_prediction_source").set_value("physics").run()
+        app.radio(key="ridge_prediction_source__"+app.session_state.tlaser3d_language).set_value("physics").run()
         self.assertFalse(app.exception)
         self.assertTrue(any("accepted fitted constants" in x.value for x in app.caption))
         app.number_input(key="ridge_w_um").set_value(3.1)
