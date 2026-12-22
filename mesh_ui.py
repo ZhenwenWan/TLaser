@@ -5,6 +5,7 @@ import shutil
 import zipfile
 from pathlib import Path
 import streamlit as st
+from ui_language import present,error_text,translate,progress_text
 from cae_jobs import ROOT, read_jobs, job_path, start_job, cancel_job
 from cae_mesh import scaled_model, read_mesh
 
@@ -100,14 +101,14 @@ def render_mesh(c,t):
                     cut=section(settings)
                     st.caption(t(f"Intersected CAD parts: {len(cut['polygons'])}",f"切割 CAD 部件数：{len(cut['polygons'])}"))
             except ValueError as ex:
-                st.error(str(ex))
+                st.error(error_text(ex,t))
             if st.button(t('Generate mesh','生成网格'),key='run_mesh',type='primary',disabled=active is not None):
                 try:
                     checked=preflight(settings)
                     start_job('mesh',checked)
                     st.rerun()
                 except (ValueError,OSError,TypeError) as ex:
-                    st.error(str(ex))
+                    st.error(error_text(ex,t))
         if active:
             watch_mesh(active[0],t)
         elif jobs and jobs[0][2]['state'] in {'failed','cancelled'}:
@@ -132,7 +133,7 @@ def render_mesh(c,t):
             st.caption(t('Latest generated mesh' if folder else 'Bundled reference mesh',
                          '最近生成的网格' if folder else '内置参考网格'))
             if folder:
-                st.json(json.loads((folder/'mesh.json').read_text(encoding='utf-8')))
+                st.json(present(json.loads((folder/'mesh.json').read_text(encoding='utf-8')),t))
                 if (folder/'tetra.npz').exists():
                     st.caption(t('Volume mesh export; the current transverse solvers accept 2D meshes only.',
                                  '体网格可导出；当前横向求解器仅接受二维网格。'))
@@ -142,7 +143,7 @@ def render_mesh(c,t):
                     st.caption(t('Select this mesh in Simulator: ','在仿真中选择此网格：')+folder.name[:8])
             else:
                 xyz,tri,bodies=read_mesh(mesh)
-                st.json(dict(nodes=len(xyz),triangles=len(tri),material_regions=len(set(bodies)),dimension=2))
+                st.json(present(dict(nodes=len(xyz),triangles=len(tri),material_regions=len(set(bodies)),dimension=2),t))
         if folder:
             data=(folder/'mesh.zip').read_bytes()
         else:

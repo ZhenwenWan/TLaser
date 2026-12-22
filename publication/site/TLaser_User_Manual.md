@@ -2,11 +2,11 @@
 
 ## Public download
 
-Download TLaser-Windows-x64-2026.12.21.zip from https://zhenwenwan.github.io/Pages/Downloads/TLaser-Windows-x64-2026.12.21.zip. Application access is public; no account or access request is required. This is a Windows x64 local web application.
+Download TLaser-Windows-x64-2026.12.22.zip from https://zhenwenwan.github.io/Pages/Downloads/TLaser-Windows-x64-2026.12.22.zip. Application access is public; no account or access request is required. This is a Windows x64 local web application.
 
 ## Install Python once
 
-Install the official Python install manager from https://www.python.org/downloads/windows/, then run py install 3.12 in a terminal to obtain 64-bit CPython 3.12. If you already have 64-bit CPython 3.12, skip this step. Python 3.13/3.14 and ARM64 interpreters cannot load this cp312 x64 package.
+Install the official Python install manager from https://www.python.org/downloads/windows/, then run py install 3.12 in a terminal to obtain 64-bit CPython 3.12. If you already have 64-bit CPython 3.12, skip this step. The Windows application installer uses this tested Python version.
 
 ## Extract and install
 
@@ -19,6 +19,10 @@ Double-click Start_TLaser3D.cmd. The browser opens at http://127.0.0.1:8501. Kee
 ## Save and update
 
 Export cases, models and results before replacing an installation. For an update, extract the new package into a new folder, run its Install.cmd and import your saved data. Do not copy the old .venv across releases. Local addresses are served on your own computer, not a hosted online simulation service.
+
+## Source code and installation from source
+
+TLaser source code is public at https://github.com/ZhenwenWan/TLaser. Download https://github.com/ZhenwenWan/TLaser/archive/refs/heads/main.zip or run git clone https://github.com/ZhenwenWan/TLaser.git. In the TLaser folder, create a Python 3.12 virtual environment, install requirements.txt, then run .\run_tlaser3d.ps1. On Linux/macOS, run python -m streamlit run app_tlaser3d.py --server.port 8501.
 
 ## Device workflow
 

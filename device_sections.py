@@ -7,6 +7,7 @@ from time import perf_counter
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
+from ui_language import present,error_text,translate,progress_text
 from device_model import default_config, dumps, surrogate_inputs, PHYSICAL_UNITS
 from device_workflow import simulate
 
@@ -56,8 +57,8 @@ def render_simulator_core(c, t):
     active = fit["estimated"] if applied else c
     st.caption(t("Using accepted fitted constants." if applied else "Using saved device constants.",
                  "使用已接受的拟合常数。" if applied else "使用已保存的器件常数。"))
-    st.dataframe([{"Parameter / 参数": k, "Value / 数值": v, "Unit / 单位": PHYSICAL_UNITS[k]}
-                  for k, v in active["physical"].items()], hide_index=True)
+    st.dataframe(present([{"Parameter / 参数": k, "Value / 数值": v, "Unit / 单位": PHYSICAL_UNITS[k]}
+                  for k, v in active["physical"].items()],t), hide_index=True)
     with st.form("simulator_sweep"):
         a, b, d = st.columns(3)
         low = a.number_input(t("Start current (A)", "起始电流 (A)"), .01, .49, .05, .01, key="sweep_low")
@@ -71,13 +72,13 @@ def render_simulator_core(c, t):
             with st.spinner(t("Solving the current sweep…", "正在求解电流扫描…")):
                 st.session_state.ridge_sweep = run_sweep(active, low, high, points)
         except (ValueError, RuntimeError) as ex:
-            st.error(str(ex))
+            st.error(error_text(ex,t))
     result = st.session_state.get("ridge_sweep")
     if result and result["configuration"] != active:
         st.info(t("Device settings changed. Run the simulation again to refresh the results.",
                   "器件设置已变化，请重新运行仿真。"))
     elif result:
-        st.caption(t("Last completed sweep", "上次完成的扫描") + f": {len(result['rows'])} points · {result['elapsed_s']:.3f} s")
+        st.caption(t("Last completed sweep", "上次完成的扫描") + f": {len(result['rows'])} "+t("points","点")+f" · {result['elapsed_s']:.3f} s")
         x = [r["active_current_A"] for r in result["rows"]]
         a, b = st.columns(2)
         for column, field, title in [(a, "power_mW", t("Optical power (mW)", "光功率 (mW)")),
@@ -86,7 +87,7 @@ def render_simulator_core(c, t):
             fig.update_layout(template="plotly_dark", height=300, margin=dict(l=20,r=20,t=30,b=20),
                               title=title, xaxis_title=t("Active current (A)", "有源区电流 (A)"))
             column.plotly_chart(fig, width="stretch", key=f"sweep_{field}")
-        st.dataframe(result["rows"], hide_index=True)
+        st.dataframe(present(result["rows"],t), hide_index=True)
         st.download_button(t("Download simulation report", "下载仿真报告"), json.dumps(result, indent=2),
                            "tlaser_simulation.json", "application/json")
         measurement = {"current_semantics": "active_region", "current_A": x,
@@ -119,19 +120,22 @@ def render_pinn_surrogate(c, surrogate, t):
     meta_path = ROOT / "data" / "pinn_dataset_metadata.json"
     with st.expander(t("Training data and physics constraints", "训练数据与物理约束")):
         if hasattr(surrogate, "physical"):
-            st.json({"sampling_ranges": surrogate.ranges, "fixed_physical_constants": surrogate.physical})
+            st.json(present({"sampling_ranges": surrogate.ranges, "fixed_physical_constants": surrogate.physical},t))
         elif meta_path.exists():
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
             st.write(t("Recorded synthetic training samples", "记录的合成训练样本数"), meta["sample_count"])
-            st.dataframe([{"Input / 输入": k, "Min / 下限": v[0], "Max / 上限": v[1]}
-                          for k, v in meta["parameter_ranges"].items()], hide_index=True)
+            st.dataframe(present([{"Input / 输入": k, "Min / 下限": v[0], "Max / 上限": v[1]}
+                          for k, v in meta["parameter_ranges"].items()],t), hide_index=True)
         if hasattr(surrogate, "physical"):
             st.latex(r"\mathcal{L}=\mathcal{L}_{data}+\lambda(\mathcal{L}_{carrier}+\mathcal{L}_{photon})+0.02\mathcal{L}_{smooth},\quad\lambda\leq0.005")
         else:
             st.latex(r"\mathcal{L}=\mathcal{L}_{data}+0.05\mathcal{L}_{carrier}+0.05\mathcal{L}_{photon}+1.5\mathcal{L}_{smooth}")
         loss_plot = ROOT / "data" / "pinn_training_loss.png"
         if loss_plot.exists() and not hasattr(surrogate, "physical"):
-            st.image(str(loss_plot), caption=t("Saved training history", "已保存的训练历史"))
+            if t('EN','CN')=='EN':
+                st.image(str(loss_plot),caption='Saved training history')
+            else:
+                st.download_button('下载训练曲线 PNG',loss_plot.read_bytes(),'training_history.png','image/png')
         st.caption(t("New training jobs save separate model versions; activating a model does not overwrite the bundled checkpoint.",
                      "新训练任务保存独立模型版本，启用模型不会覆盖内置权重。"))
     st.caption(t("Comparison uses the model's fixed training constants. A single operating-point comparison is not measured-device validation or a latency guarantee.",
@@ -142,12 +146,12 @@ def render_pinn_surrogate(c, surrogate, t):
             with st.spinner(t("Comparing the saved operating point…", "正在对比保存的工作点…")):
                 st.session_state.ridge_pinn_check = compare_nominal(c, surrogate)
         except (ValueError, RuntimeError) as ex:
-            st.error(str(ex))
+            st.error(error_text(ex,t))
     report = st.session_state.get("ridge_pinn_check")
     if report and report["configuration"] != c:
         st.info(t("Device settings changed. Compare again to refresh this report.", "器件设置已变化，请重新对比。"))
     elif report:
-        st.dataframe(report["rows"], hide_index=True)
+        st.dataframe(present(report["rows"],t), hide_index=True)
         a, b = st.columns(2)
         a.metric(t("PINN call time", "PINN 调用耗时"), f"{report['pinn_ms']:.2f} ms")
         b.metric(t("Simulator call time", "模拟器调用耗时"), f"{report['solver_ms']:.2f} ms")

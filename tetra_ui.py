@@ -3,14 +3,16 @@ import json
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
+from ui_language import present,error_text,translate,progress_text
 from cae_tetra import boundary_faces
 
 def tetra_view(folder,t):
     with np.load(folder/'tetra.npz',allow_pickle=False) as data:
         points,tets,bodies=data['points'],data['tetrahedra'],data['bodies']
+    from cad_dimensions import NAMES_CN
     parts=json.loads((folder/'geometry.json').read_text())['parts']
     visible=st.multiselect(t('Visible parts','可见部件'),list(range(1,len(parts)+1)),
-        default=list(range(1,len(parts)+1)),format_func=lambda i:parts[i-1]['name'],key='tetra_visible_parts')
+        default=list(range(1,len(parts)+1)),format_func=lambda i:NAMES_CN[i-1] if t('EN','CN')=='CN' else parts[i-1]['name'],key='tetra_visible_parts')
     cut=st.slider(t('Cavity cutaway (%)','腔长剖切 (%)'),1,100,100,key='tetra_cut')
     edges=st.toggle(t('Element edges','单元边线'),value=True,key='tetra_edges')
     centroid=points[tets].mean(axis=1)
@@ -33,7 +35,7 @@ def tetra_view(folder,t):
         wire=np.concatenate([wire,np.full((len(wire),1,3),np.nan)],axis=1).reshape(-1,3)
         fig.add_trace(go.Scatter3d(x=wire[:,0],y=wire[:,1],z=wire[:,2],mode='lines',line=dict(color='#263747',width=1),showlegend=False,hoverinfo='skip'))
     fig.update_layout(height=560,margin=dict(l=0,r=0,t=0,b=0),scene=dict(aspectmode='data',
-        xaxis_title='Cavity (µm)',yaxis_title='Width (µm)',zaxis_title='Height (µm)'),uirevision=str(folder))
+        xaxis_title=translate('Cavity (µm)',t("EN","CN")),yaxis_title=translate('Width (µm)',t("EN","CN")),zaxis_title=translate('Height (µm)',t("EN","CN"))),uirevision=str(folder))
     st.plotly_chart(fig,width='stretch',key='tetra_view')
     st.caption(t('Triangular faces of tetrahedral volume elements. Cutaway reveals the interior mesh.',
                  '显示四面体体单元的三角面；剖切可查看内部网格。'))

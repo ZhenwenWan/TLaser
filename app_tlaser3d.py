@@ -16,6 +16,13 @@ st.set_page_config(
     initial_sidebar_state="auto"
 )
 
+from ui_language import translate,error_text,configure_matplotlib
+configure_matplotlib()
+st.session_state.setdefault('tlaser3d_language','EN')
+lang=st.session_state.tlaser3d_language
+t=lambda en,cn:cn if lang=='CN' else en
+_tr=lambda value:translate(value,lang)
+
 # App directory configuration
 APP_DIR = Path(__file__).resolve().parent
 sys.path.append(str(APP_DIR / "surrogate"))
@@ -38,7 +45,7 @@ try:
     model_loaded = True
 except Exception as e:
     surrogate = None
-    st.warning(f"Nominal surrogate unavailable: {e}. Device configuration and simulator remain available.")
+    st.warning(_tr('Nominal surrogate unavailable: ') + str(error_text(e,t)) + _tr('. Device configuration and simulator remain available.'))
     model_loaded = False
 
 # Bilingual dictionaries with clean character encoding
@@ -144,28 +151,30 @@ STRINGS = {
 }
 
 # Sidebar inputs
-st.sidebar.markdown("### Language / 语言")
-lang = st.sidebar.selectbox("Language Selection", ["EN", "CN"], label_visibility="collapsed")
+st.sidebar.markdown("### "+_tr("Language"))
+lang = st.sidebar.selectbox(_tr("Language"), ["EN", "CN"], format_func=lambda value:_tr("English" if value=="EN" else "Chinese"), key="tlaser3d_language", label_visibility="collapsed")
 st.sidebar.markdown("---")
 
 txt = STRINGS[lang]
 
 # Device Family Selector
 st.sidebar.markdown('### '+('Device' if lang=='EN' else '器件'))
-device_family = st.sidebar.selectbox("Device Family", [txt["device_eel"], txt["device_vcsel"]], label_visibility="collapsed")
+device_choice = st.sidebar.selectbox(_tr("Device family"), ["eel", "vcsel"], format_func=lambda value:txt["device_"+value], key="tlaser3d_device", label_visibility="collapsed")
+device_family = txt["device_"+device_choice]
 st.sidebar.markdown("---")
 
 # Sidebar App Title
 if device_family == txt["device_vcsel"]:
     st.sidebar.header(txt["mode_label"])
-    mode = st.sidebar.radio("Mode", [txt["mode_dash"], txt["mode_calib"]], label_visibility="collapsed")
+    mode_choice = st.sidebar.radio(_tr("Mode"), ["monitoring", "calibration"], format_func=lambda value:txt["mode_dash" if value=="monitoring" else "mode_calib"], key="tlaser3d_mode", label_visibility="collapsed")
+    mode = txt["mode_dash" if mode_choice=="monitoring" else "mode_calib"]
     st.sidebar.markdown("---")
 else:
     st.sidebar.caption("Laser design and simulation" if lang == "EN" else "激光器设计与仿真")
 
 # Main Page Header
 if device_family == txt['device_eel']:
-    st.title('TLaser3D')
+    st.title(_tr('TLaser3D'))
     st.caption('Quasi-3D · coupled longitudinal 1D and transverse 2D' if lang=='EN' else '准三维 · 纵向一维与横向二维耦合')
 else:
     st.title(txt['title'])
@@ -184,7 +193,7 @@ if model_loaded or device_family == txt["device_vcsel"]:
 
         if device_family == txt["device_eel"]:
             with col_in:
-                st.markdown(f"### {txt['geom_section']}")
+                st.markdown(_tr('### ') + str(txt['geom_section']))
                 R1 = st.slider(txt["R1_label"], 0.1, 0.95, 0.90, 0.05)
                 R2 = st.slider(txt["R2_label"], 0.05, 0.50, 0.05, 0.01)
                 L_um = st.slider(txt["L_label"], 100, 1000, 300, 50)
@@ -203,20 +212,20 @@ if model_loaded or device_family == txt["device_vcsel"]:
                 z_grid = res["z_grid"]
 
             with col_out:
-                st.markdown(f"### {txt['metrics_header']}")
+                st.markdown(_tr('### ') + str(txt['metrics_header']))
                 m1, m2, m3 = st.columns(3)
                 m1.metric(txt["popt_label"], f"{P_opt * 1000.0:.2f} mW")
                 m2.metric(txt["wpe_label"], f"{wpe * 100.0:.3f} %")
                 m3.metric(txt["itot_label"], f"{I_total:.3f} A")
 
-                st.markdown(f"### {txt['profile_header']}")
+                st.markdown(_tr('### ') + str(txt['profile_header']))
                 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5), facecolor="#0d1117")
 
                 # N(z) plot
                 ax1.plot(z_grid, N_prof / 1e18, color="#ff7b72", linewidth=2.5, label="N(z)")
                 ax1.set_title(txt["n_title"], color="white", fontsize=11, fontweight="bold")
-                ax1.set_xlabel("z Position (um)", color="#8b949e")
-                ax1.set_ylabel("N (10^18 cm^-3)", color="#8b949e")
+                ax1.set_xlabel(_tr("z Position (um)"), color="#8b949e")
+                ax1.set_ylabel(_tr("N (10^18 cm^-3)"), color="#8b949e")
                 ax1.grid(True, linestyle="--", alpha=0.3, color="#233554")
                 ax1.set_facecolor("#172a45")
                 ax1.tick_params(colors="#8b949e")
@@ -226,8 +235,8 @@ if model_loaded or device_family == txt["device_vcsel"]:
                 # P(z) plot
                 ax2.plot(z_grid, P_prof * 1000.0, color="#64ffda", linewidth=2.5, label="P(z)")
                 ax2.set_title(txt["p_title"], color="white", fontsize=11, fontweight="bold")
-                ax2.set_xlabel("z Position (um)", color="#8b949e")
-                ax2.set_ylabel("Optical Power (mW)", color="#8b949e")
+                ax2.set_xlabel(_tr("z Position (um)"), color="#8b949e")
+                ax2.set_ylabel(_tr("Optical Power (mW)"), color="#8b949e")
                 ax2.grid(True, linestyle="--", alpha=0.3, color="#233554")
                 ax2.set_facecolor("#172a45")
                 ax2.tick_params(colors="#8b949e")
@@ -239,7 +248,7 @@ if model_loaded or device_family == txt["device_vcsel"]:
 
         else:
             with col_in:
-                st.markdown(f"### {txt['vcsel_geom_section']}")
+                st.markdown(_tr('### ') + str(txt['vcsel_geom_section']))
                 vcsel_dap = st.slider(txt["dap_label"], 4.0, 12.0, 8.0, 0.5)
                 vcsel_r_top = st.slider(txt["rdbr_top_label"], 0.990, 0.998, 0.995, 0.0005)
                 vcsel_r_bot = st.slider(txt["rdbr_bot_label"], 0.995, 0.9995, 0.999, 0.0001)
@@ -271,7 +280,7 @@ if model_loaded or device_family == txt["device_vcsel"]:
                 mode_profile = res["mode_profile"]
 
             with col_out:
-                st.markdown(f"### {txt['vcsel_metrics_header']}")
+                st.markdown(_tr('### ') + str(txt['vcsel_metrics_header']))
                 m1, m2, m3, m4, m5 = st.columns(5)
                 m1.metric(txt["vcsel_popt_label"], f"{P_opt:.3f} mW")
                 m2.metric(txt["vcsel_vterm_label"], f"{V_term:.3f} V")
@@ -279,7 +288,7 @@ if model_loaded or device_family == txt["device_vcsel"]:
                 m4.metric(txt["vcsel_temp_label"], f"{T_j:.2f} K")
                 m5.metric(txt["vcsel_ith_label"], f"{I_th:.3f} mA")
 
-                st.markdown(f"### {txt['vcsel_profile_header']}")
+                st.markdown(_tr('### ') + str(txt['vcsel_profile_header']))
                 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11, 4.5), facecolor="#0d1117")
                 ax1.set_facecolor("#172a45")
                 ax2.set_facecolor("#172a45")
@@ -296,9 +305,9 @@ if model_loaded or device_family == txt["device_vcsel"]:
                 ax1.axvline(x=vcsel_dap/2.0, color="#d29922", linestyle="-.", alpha=0.7, label="Aperture Radius")
 
                 ax1.set_title(txt["vcsel_n_title"], color="white", fontsize=11, fontweight="bold")
-                ax1.set_xlabel("Radial Position r (um)", color="#8b949e")
-                ax1.set_ylabel("Carrier Density (10^18 cm^-3)", color="#8b949e")
-                ax1_twin.set_ylabel("Normalized Profile", color="#8b949e")
+                ax1.set_xlabel(_tr("Radial Position r (um)"), color="#8b949e")
+                ax1.set_ylabel(_tr("Carrier Density (10^18 cm^-3)"), color="#8b949e")
+                ax1_twin.set_ylabel(_tr("Normalized Profile"), color="#8b949e")
                 ax1.grid(True, linestyle="--", alpha=0.3, color="#233554")
                 ax1.tick_params(colors="#8b949e")
                 ax1_twin.tick_params(colors="#8b949e")
@@ -329,9 +338,9 @@ if model_loaded or device_family == txt["device_vcsel"]:
                 ax2_twin.scatter([vcsel_I], [V_term], color="#ff7b72", s=80, edgecolors="white", zorder=5)
 
                 ax2.set_title(txt["vcsel_p_title"], color="white", fontsize=11, fontweight="bold")
-                ax2.set_xlabel("Injected Current (mA)", color="#8b949e")
-                ax2.set_ylabel("Output Power (mW)", color="#64ffda")
-                ax2_twin.set_ylabel("Terminal Voltage (V)", color="#ff7b72")
+                ax2.set_xlabel(_tr("Injected Current (mA)"), color="#8b949e")
+                ax2.set_ylabel(_tr("Output Power (mW)"), color="#64ffda")
+                ax2_twin.set_ylabel(_tr("Terminal Voltage (V)"), color="#ff7b72")
                 ax2.grid(True, linestyle="--", alpha=0.3, color="#233554")
                 ax2.tick_params(colors="#8b949e")
                 ax2_twin.tick_params(colors="#8b949e")
@@ -346,7 +355,7 @@ if model_loaded or device_family == txt["device_vcsel"]:
 
     # Mode 2: Calibration Loop
     else:
-        st.markdown(f"### {txt['calib_header']}")
+        st.markdown(_tr('### ') + str(txt['calib_header']))
         st.write(txt["calib_desc"])
 
         if device_family == txt["device_eel"]:
@@ -354,7 +363,7 @@ if model_loaded or device_family == txt["device_vcsel"]:
             history_path = APP_DIR / "data" / "calibration_history.json"
 
             # 1. Download templates section
-            st.markdown("#### 📂 Download Monitored Data Templates")
+            st.markdown(_tr("#### 📂 Download Monitored Data Templates"))
             csv_template = "Current_A,Voltage_V,Power_W\n0.05,1.02,0.005\n0.10,1.05,0.020\n0.15,1.08,0.040\n0.20,1.10,0.065\n0.25,1.13,0.090\n0.30,1.15,0.115\n0.35,1.18,0.140\n0.40,1.20,0.165"
             json_template = json.dumps({
                 "current_A": [0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40],
@@ -367,15 +376,15 @@ if model_loaded or device_family == txt["device_vcsel"]:
 
             t_col1, t_col2 = st.columns(2)
             with t_col1:
-                st.download_button("Download CSV Template", csv_template, "monitored_liv_template.csv", "text/csv")
+                st.download_button(_tr("Download CSV Template"), csv_template, "monitored_liv_template.csv", "text/csv")
             with t_col2:
-                st.download_button("Download JSON Template", json_template, "monitored_liv_template.json", "application/json")
+                st.download_button(_tr("Download JSON Template"), json_template, "monitored_liv_template.json", "application/json")
 
             st.markdown("---")
 
             # 2. Upload and Auto Calibration section
-            st.markdown("#### 🤖 Automated Parameter Calibration")
-            uploaded_file = st.file_uploader("Upload monitored LIV data (.json/.csv)", type=["json", "csv"])
+            st.markdown(_tr("#### 🤖 Automated Parameter Calibration"))
+            uploaded_file = st.file_uploader(_tr("Upload monitored LIV data (.json/.csv)"), type=["json", "csv"])
 
             if st.button(txt["calib_btn"]):
                 with st.spinner("Optimizing digital twin parameters to fit measurement data..."):
@@ -395,7 +404,7 @@ if model_loaded or device_family == txt["device_vcsel"]:
                         )
                         st.success(txt["calib_success"])
                     except Exception as ex:
-                        st.error(f"Error during calibration: {ex}")
+                        st.error(_tr('Error during calibration: ') + str(error_text(ex,t)))
                     finally:
                         if data_file_arg and os.path.exists(data_file_arg):
                             try:
@@ -406,18 +415,18 @@ if model_loaded or device_family == txt["device_vcsel"]:
             st.markdown("---")
 
             # 3. Interactive Manual Calibration fine-tuning
-            st.markdown("#### 🎚️ Manual Calibration Fine-Tuning Overlay")
-            enable_manual = st.checkbox("Enable Manual Slider Adjustment")
+            st.markdown(_tr("#### 🎚️ Manual Calibration Fine-Tuning Overlay"))
+            enable_manual = st.checkbox(_tr("Enable Manual Slider Adjustment"))
 
             if enable_manual:
                 col_m1, col_m2 = st.columns([1, 2])
                 with col_m1:
-                    st.markdown("**Adjust Physical Twin Parameters:**")
-                    m_alpha_i = st.slider("Internal Loss alpha_i (cm^-1)", 5.0, 20.0, 10.0, 0.1)
-                    m_Gamma = st.slider("Confinement Factor Gamma", 0.03, 0.08, 0.05, 0.001)
-                    m_C_mult = st.slider("Auger Multiplier C", 0.5, 3.0, 1.0, 0.05)
-                    m_R_series = st.slider("Series Resistance Rs (Ohm)", 0.1, 3.0, 1.0, 0.05)
-                    m_R_shunt = st.slider("Shunt Resistance Rsh (Ohm)", 50.0, 1000.0, 200.0, 10.0)
+                    st.markdown(_tr("**Adjust Physical Twin Parameters:**"))
+                    m_alpha_i = st.slider(_tr("Internal Loss alpha_i (cm^-1)"), 5.0, 20.0, 10.0, 0.1)
+                    m_Gamma = st.slider(_tr("Confinement Factor Gamma"), 0.03, 0.08, 0.05, 0.001)
+                    m_C_mult = st.slider(_tr("Auger Multiplier C"), 0.5, 3.0, 1.0, 0.05)
+                    m_R_series = st.slider(_tr("Series Resistance Rs (Ohm)"), 0.1, 3.0, 1.0, 0.05)
+                    m_R_shunt = st.slider(_tr("Shunt Resistance Rsh (Ohm)"), 50.0, 1000.0, 200.0, 10.0)
 
                 with col_m2:
                     currents_sim = np.linspace(0.05, 0.40, 10)
@@ -439,9 +448,9 @@ if model_loaded or device_family == txt["device_vcsel"]:
 
                     ax_m1.scatter(mon_currents, mon_P * 1000.0, color="#ff7b72", marker="o", label="Monitored Data")
                     ax_m1.plot(currents_sim, P_sim * 1000.0, color="#64ffda", linewidth=2.5, label="Manual Slider Fit")
-                    ax_m1.set_title("L-I Fit Comparison (Power)", color="white", fontsize=10, fontweight="bold")
-                    ax_m1.set_xlabel("Current (A)", color="#8b949e", fontsize=8)
-                    ax_m1.set_ylabel("Power (mW)", color="#8b949e", fontsize=8)
+                    ax_m1.set_title(_tr("L-I Fit Comparison (Power)"), color="white", fontsize=10, fontweight="bold")
+                    ax_m1.set_xlabel(_tr("Current (A)"), color="#8b949e", fontsize=8)
+                    ax_m1.set_ylabel(_tr("Power (mW)"), color="#8b949e", fontsize=8)
                     ax_m1.grid(True, linestyle="--", alpha=0.3, color="#555555")
                     ax_m1.set_facecolor("#172a45")
                     ax_m1.tick_params(colors="white")
@@ -451,9 +460,9 @@ if model_loaded or device_family == txt["device_vcsel"]:
 
                     ax_m2.scatter(mon_currents, mon_V, color="#ff7b72", marker="o", label="Monitored Data")
                     ax_m2.plot(currents_sim, V_sim, color="#64ffda", linewidth=2.5, label="Manual Slider Fit")
-                    ax_m2.set_title("V-I Fit Comparison (Voltage)", color="white", fontsize=10, fontweight="bold")
-                    ax_m2.set_xlabel("Current (A)", color="#8b949e", fontsize=8)
-                    ax_m2.set_ylabel("Voltage (V)", color="#8b949e", fontsize=8)
+                    ax_m2.set_title(_tr("V-I Fit Comparison (Voltage)"), color="white", fontsize=10, fontweight="bold")
+                    ax_m2.set_xlabel(_tr("Current (A)"), color="#8b949e", fontsize=8)
+                    ax_m2.set_ylabel(_tr("Voltage (V)"), color="#8b949e", fontsize=8)
                     ax_m2.grid(True, linestyle="--", alpha=0.3, color="#555555")
                     ax_m2.set_facecolor("#172a45")
                     ax_m2.tick_params(colors="white")
@@ -474,21 +483,21 @@ if model_loaded or device_family == txt["device_vcsel"]:
                     with open(cal_path, "r", encoding="utf-8") as f:
                         cal = json.load(f)
 
-                    st.markdown(f"### {txt['calib_metrics']}")
-                    st.write(f"**Last Calibration Run:** {cal.get('timestamp', 'N/A')}")
-                    st.write(f"Internal Loss α_i: `{cal['alpha_i']:.4f} cm^-1`")
-                    st.write(f"Confinement Factor Γ: `{cal['Gamma']:.5f}`")
-                    st.write(f"Auger Multiplier C: `{cal['C_mult']:.4f}`")
-                    st.write(f"Series Resistance Rs: `{cal['R_series']:.4f} Ω`")
-                    st.write(f"Shunt Resistance Rsh: `{cal['R_shunt']:.2f} Ω`")
+                    st.markdown(_tr('### ') + str(txt['calib_metrics']))
+                    st.write(_tr('**Last Calibration Run:** ') + str(cal.get('timestamp', 'N/A')))
+                    st.write(_tr('Internal Loss α_i: `') + format(cal['alpha_i'],'.4f') + _tr(' cm^-1`'))
+                    st.write(_tr('Confinement Factor Γ: `') + format(cal['Gamma'],'.5f') + _tr('`'))
+                    st.write(_tr('Auger Multiplier C: `') + format(cal['C_mult'],'.4f') + _tr('`'))
+                    st.write(_tr('Series Resistance Rs: `') + format(cal['R_series'],'.4f') + _tr(' Ω`'))
+                    st.write(_tr('Shunt Resistance Rsh: `') + format(cal['R_shunt'],'.2f') + _tr(' Ω`'))
 
-                    st.markdown(f"### {txt['calib_chart_title']}")
+                    st.markdown(_tr('### ') + str(txt['calib_chart_title']))
                     fit_plot_path = APP_DIR / "data" / "calibration_fit.svg"
                     if fit_plot_path.exists():
                         st.image(str(fit_plot_path))
 
             with col_res2:
-                st.markdown("### 📈 Digital Twin Parameter Drift Trends")
+                st.markdown(_tr("### 📈 Digital Twin Parameter Drift Trends"))
                 if history_path.exists():
                     try:
                         with open(history_path, "r", encoding="utf-8") as f:
@@ -504,21 +513,21 @@ if model_loaded or device_family == txt["device_vcsel"]:
                             fig_h, axs = plt.subplots(5, 1, figsize=(6, 9), facecolor="#0d1117")
 
                             axs[0].plot(runs, alphas, marker="o", color="#ff7b72", linewidth=2)
-                            axs[0].set_ylabel("alpha_i", color="white", fontsize=8)
-                            axs[0].set_title("Fitted Constants History", color="white", fontsize=10, fontweight="bold")
+                            axs[0].set_ylabel(_tr("alpha_i"), color="white", fontsize=8)
+                            axs[0].set_title(_tr("Fitted Constants History"), color="white", fontsize=10, fontweight="bold")
 
                             axs[1].plot(runs, gammas, marker="s", color="#64ffda", linewidth=2)
-                            axs[1].set_ylabel("Gamma", color="white", fontsize=8)
+                            axs[1].set_ylabel(_tr("Gamma"), color="white", fontsize=8)
 
                             axs[2].plot(runs, c_mults, marker="^", color="#ffcc00", linewidth=2)
-                            axs[2].set_ylabel("C_mult", color="white", fontsize=8)
+                            axs[2].set_ylabel(_tr("C_mult"), color="white", fontsize=8)
 
                             axs[3].plot(runs, r_ser, marker="v", color="#ff33cc", linewidth=2)
-                            axs[3].set_ylabel("Rs (Ohm)", color="white", fontsize=8)
+                            axs[3].set_ylabel(_tr("Rs (Ohm)"), color="white", fontsize=8)
 
                             axs[4].plot(runs, r_sh, marker="d", color="#58a6ff", linewidth=2)
-                            axs[4].set_ylabel("Rsh (Ohm)", color="white", fontsize=8)
-                            axs[4].set_xlabel("Calibration Run Index", color="white", fontsize=8)
+                            axs[4].set_ylabel(_tr("Rsh (Ohm)"), color="white", fontsize=8)
+                            axs[4].set_xlabel(_tr("Calibration Run Index"), color="white", fontsize=8)
 
                             for ax in axs:
                                 ax.set_facecolor("#172a45")
@@ -530,18 +539,18 @@ if model_loaded or device_family == txt["device_vcsel"]:
                             plt.tight_layout()
                             st.pyplot(fig_h)
                         else:
-                            st.info("No calibration history entries available yet.")
+                            st.info(_tr("No calibration history entries available yet."))
                     except Exception as ex:
-                        st.error(f"Error rendering trend chart: {ex}")
+                        st.error(_tr('Error rendering trend chart: ') + str(error_text(ex,t)))
                 else:
-                    st.info("Run parameter calibration to begin tracking historical physical trends.")
+                    st.info(_tr("Run parameter calibration to begin tracking historical physical trends."))
 
         else:
             # VCSEL Calibration Loop
             cal_path = APP_DIR / "data" / "vcsel_calibrated_params.json"
 
             # 1. Download templates section
-            st.markdown("#### 📂 Download VCSEL Monitored Data Templates")
+            st.markdown(_tr("#### 📂 Download VCSEL Monitored Data Templates"))
             vcsel_json_template = json.dumps({
                 "current_mA": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0],
                 "voltage_V": [1.51, 1.58, 1.66, 1.74, 1.83, 1.91, 2.00, 2.08, 2.16, 2.24],
@@ -554,13 +563,13 @@ if model_loaded or device_family == txt["device_vcsel"]:
                     "wavelength_nominal_nm": 850.0
                 }
             }, indent=4)
-            st.download_button("Download VCSEL JSON Template", vcsel_json_template, "vcsel_monitored_liv_template.json", "application/json")
+            st.download_button(_tr("Download VCSEL JSON Template"), vcsel_json_template, "vcsel_monitored_liv_template.json", "application/json")
 
             st.markdown("---")
 
             # 2. Upload and Auto Calibration section
-            st.markdown("#### 🤖 Automated VCSEL Parameter Calibration")
-            uploaded_file = st.file_uploader("Upload monitored VCSEL LIV data (.json)", type=["json"])
+            st.markdown(_tr("#### 🤖 Automated VCSEL Parameter Calibration"))
+            uploaded_file = st.file_uploader(_tr("Upload monitored VCSEL LIV data (.json)"), type=["json"])
 
             if st.button(txt["calib_btn"]):
                 with st.spinner("Optimizing VCSEL digital twin parameters to fit measurement data..."):
@@ -586,7 +595,7 @@ if model_loaded or device_family == txt["device_vcsel"]:
                         )
                         st.success(txt["calib_success"])
                     except Exception as ex:
-                        st.error(f"Error during VCSEL calibration: {ex}")
+                        st.error(_tr('Error during VCSEL calibration: ') + str(error_text(ex,t)))
                     finally:
                         if data_file_arg and os.path.exists(data_file_arg):
                             try:
@@ -597,18 +606,18 @@ if model_loaded or device_family == txt["device_vcsel"]:
             st.markdown("---")
 
             # 3. Interactive Manual Calibration fine-tuning
-            st.markdown("#### 🎚️ Manual VCSEL Calibration Fine-Tuning Overlay")
-            enable_manual = st.checkbox("Enable Manual Slider Adjustment")
+            st.markdown(_tr("#### 🎚️ Manual VCSEL Calibration Fine-Tuning Overlay"))
+            enable_manual = st.checkbox(_tr("Enable Manual Slider Adjustment"))
 
             if enable_manual:
                 col_m1, col_m2 = st.columns([1, 2])
                 with col_m1:
-                    st.markdown("**Adjust VCSEL Physical Twin Parameters:**")
-                    m_rth = st.slider("Thermal Resistance Rth (K/W)", 500.0, 2500.0, 1200.0, 50.0)
-                    m_rs = st.slider("Series Resistance Rs (Ohm)", 20.0, 150.0, 60.0, 1.0)
-                    m_rdbr = st.slider("Top DBR Reflectivity R_top", 0.990, 0.998, 0.995, 0.0005)
-                    m_amult = st.slider("Recombination Mult A", 0.5, 3.0, 1.0, 0.05)
-                    m_cmult = st.slider("Auger Multiplier C", 0.5, 3.0, 1.0, 0.05)
+                    st.markdown(_tr("**Adjust VCSEL Physical Twin Parameters:**"))
+                    m_rth = st.slider(_tr("Thermal Resistance Rth (K/W)"), 500.0, 2500.0, 1200.0, 50.0)
+                    m_rs = st.slider(_tr("Series Resistance Rs (Ohm)"), 20.0, 150.0, 60.0, 1.0)
+                    m_rdbr = st.slider(_tr("Top DBR Reflectivity R_top"), 0.990, 0.998, 0.995, 0.0005)
+                    m_amult = st.slider(_tr("Recombination Mult A"), 0.5, 3.0, 1.0, 0.05)
+                    m_cmult = st.slider(_tr("Auger Multiplier C"), 0.5, 3.0, 1.0, 0.05)
 
                 with col_m2:
                     currents_sim = np.linspace(1.0, 12.0, 20)
@@ -645,9 +654,9 @@ if model_loaded or device_family == txt["device_vcsel"]:
                     # Power plot
                     ax_m1.scatter(ref_currents, powers_ref, color="#ff7b72", marker="o", label="Target Data")
                     ax_m1.plot(currents_sim, powers_sim, color="#64ffda", linewidth=2.5, label="Manual Slider Fit")
-                    ax_m1.set_title("L-I Fit Comparison (Power)", color="white", fontsize=10, fontweight="bold")
-                    ax_m1.set_xlabel("Current (mA)", color="#8b949e", fontsize=8)
-                    ax_m1.set_ylabel("Power (mW)", color="#8b949e", fontsize=8)
+                    ax_m1.set_title(_tr("L-I Fit Comparison (Power)"), color="white", fontsize=10, fontweight="bold")
+                    ax_m1.set_xlabel(_tr("Current (mA)"), color="#8b949e", fontsize=8)
+                    ax_m1.set_ylabel(_tr("Power (mW)"), color="#8b949e", fontsize=8)
                     ax_m1.grid(True, linestyle="--", alpha=0.3, color="#555555")
                     ax_m1.tick_params(colors="white")
                     ax_m1.legend(loc="upper left")
@@ -657,9 +666,9 @@ if model_loaded or device_family == txt["device_vcsel"]:
                     # Voltage plot
                     ax_m2.scatter(ref_currents, voltages_ref, color="#ff7b72", marker="o", label="Target Data")
                     ax_m2.plot(currents_sim, voltages_sim, color="#64ffda", linewidth=2.5, label="Manual Slider Fit")
-                    ax_m2.set_title("V-I Fit Comparison (Voltage)", color="white", fontsize=10, fontweight="bold")
-                    ax_m2.set_xlabel("Current (mA)", color="#8b949e", fontsize=8)
-                    ax_m2.set_ylabel("Voltage (V)", color="#8b949e", fontsize=8)
+                    ax_m2.set_title(_tr("V-I Fit Comparison (Voltage)"), color="white", fontsize=10, fontweight="bold")
+                    ax_m2.set_xlabel(_tr("Current (mA)"), color="#8b949e", fontsize=8)
+                    ax_m2.set_ylabel(_tr("Voltage (V)"), color="#8b949e", fontsize=8)
                     ax_m2.grid(True, linestyle="--", alpha=0.3, color="#555555")
                     ax_m2.tick_params(colors="white")
                     ax_m2.legend(loc="upper left")
@@ -676,20 +685,23 @@ if model_loaded or device_family == txt["device_vcsel"]:
                 with open(cal_path, "r", encoding="utf-8") as f:
                     cal = json.load(f)
 
-                st.markdown(f"### {txt['calib_metrics']}")
-                st.write(f"**Optimization Success Status:** `{cal['success']}`")
-                st.write(f"Weighted Fit Residual Loss: `{cal['loss']:.6f}`")
+                st.markdown(_tr('### ') + str(txt['calib_metrics']))
+                st.write(_tr('**Optimization Success Status:** `') + _tr(str(cal['success'])) + _tr('`'))
+                st.write(_tr('Weighted Fit Residual Loss: `') + format(cal['loss'],'.6f') + _tr('`'))
 
                 vals = cal["calibrated_values"]
-                st.write(f"Thermal Resistance Rth: `{vals['R_th_K_W']:.2f} K/W`")
-                st.write(f"Series Resistance Rs: `{vals['R_series_Ohm']:.3f} Ω`")
-                st.write(f"Top DBR Reflectivity R_top: `{vals['R_DBR_top']:.5f}`")
-                st.write(f"Recombination A Multiplier: `{vals['A_recomb_multiplier']:.4f}`")
-                st.write(f"Auger Recombination C Multiplier: `{vals['C_recomb_multiplier']:.4f}`")
+                st.write(_tr('Thermal Resistance Rth: `') + format(vals['R_th_K_W'],'.2f') + _tr(' K/W`'))
+                st.write(_tr('Series Resistance Rs: `') + format(vals['R_series_Ohm'],'.3f') + _tr(' Ω`'))
+                st.write(_tr('Top DBR Reflectivity R_top: `') + format(vals['R_DBR_top'],'.5f') + _tr('`'))
+                st.write(_tr('Recombination A Multiplier: `') + format(vals['A_recomb_multiplier'],'.4f') + _tr('`'))
+                st.write(_tr('Auger Recombination C Multiplier: `') + format(vals['C_recomb_multiplier'],'.4f') + _tr('`'))
 
-                st.markdown(f"### {txt['calib_chart_title']}")
+                st.markdown(_tr('### ') + str(txt['calib_chart_title']))
                 fit_plot_path = APP_DIR / "data" / "vcsel_calibration_fit.svg"
                 if fit_plot_path.exists():
-                    st.image(str(fit_plot_path))
+                    if lang=='EN':
+                        st.image(str(fit_plot_path))
+                    else:
+                        st.download_button(_tr('Download saved fit figure'),fit_plot_path.read_bytes(),fit_plot_path.name,'image/svg+xml')
 else:
-    st.warning("Please verify that surrogate training has completed and saved model weights successfully.")
+    st.warning(_tr("Please verify that surrogate training has completed and saved model weights successfully."))

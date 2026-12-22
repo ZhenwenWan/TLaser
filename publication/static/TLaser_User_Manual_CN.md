@@ -2,11 +2,11 @@
 
 ## 公开下载
 
-从 https://zhenwenwan.github.io/Pages/Downloads/TLaser-Windows-x64-2026.12.21.zip 下载 TLaser-Windows-x64-2026.12.21.zip。应用公开提供，无需账号或申请访问权限。这是 Windows x64 本地网页应用。
+从 https://zhenwenwan.github.io/Pages/Downloads/TLaser-Windows-x64-2026.12.22.zip 下载 TLaser-Windows-x64-2026.12.22.zip。应用公开提供，无需账号或申请访问权限。这是 Windows x64 本地网页应用。
 
 ## 首次安装 Python
 
-从 https://www.python.org/downloads/windows/ 安装官方 Python 安装管理器，然后在终端运行 py install 3.12，以安装 64 位 CPython 3.12。已有该版本可跳过。Python 3.13/3.14 和 ARM64 解释器无法加载此 cp312 x64 应用包。
+从 https://www.python.org/downloads/windows/ 安装官方 Python 安装管理器，然后在终端运行 py install 3.12，以安装 64 位 CPython 3.12。已有该版本可跳过。Windows 应用安装程序使用此经过验证的 Python 版本。
 
 ## 解压与安装
 
@@ -19,6 +19,10 @@
 ## 保存与更新
 
 更换安装目录前，请导出配置、模型和结果。更新时将新应用包解压到新文件夹，运行其中的 Install.cmd，再导入已保存数据。不要跨版本复制旧 .venv。上述本地地址由您的计算机提供服务，并非托管的在线仿真服务。
+
+## 源代码与源码安装
+
+TLaser 源代码已公开：https://github.com/ZhenwenWan/TLaser。可下载 https://github.com/ZhenwenWan/TLaser/archive/refs/heads/main.zip，或运行 git clone https://github.com/ZhenwenWan/TLaser.git。在 TLaser 文件夹创建 Python 3.12 虚拟环境并安装 requirements.txt，然后运行 .\run_tlaser3d.ps1。在 Linux/macOS 中可运行 python -m streamlit run app_tlaser3d.py --server.port 8501。
 
 ## 器件工作流
 

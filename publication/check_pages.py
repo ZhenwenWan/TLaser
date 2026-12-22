@@ -1,4 +1,4 @@
-"""Check TLaser public pages, nested guides, assets and source-link privacy."""
+"""Check bilingual pages, local assets and approved public source links."""
 import argparse
 from html.parser import HTMLParser
 import json
@@ -41,10 +41,10 @@ def check(root):
             expected="zh-CN" if "_CN" in str(file) else "en"
             if parser.language!=expected or parser.titles!=1 or "\ufffd" in text:
                 errors.append(str(file)+": language/title/encoding error")
-            if re.search(r"github\.com/|git\s+clone",text,re.I):
-                errors.append(str(file)+": public source/clone link")
-            if re.search(r"source (?:code|downloads)|源代码.{0,30}私有|公开源码",text,re.I):
-                errors.append(str(file)+": application guidance discusses source access")
+            if re.search(r"request (?:application )?access|申请应用访问权限|source code.{0,40}private",text,re.I):
+                errors.append(str(file)+": obsolete restricted-access guidance")
+            if 'http-equiv="refresh"' not in text and 'github.com/ZhenwenWan/'+('PDetector' if 'PDetector' in str(file) else 'TLaser') not in text:
+                errors.append(str(file)+": missing public source access")
             for url in parser.links:
                 part=urlsplit(url)
                 if part.scheme or part.netloc or not part.path:
@@ -58,11 +58,11 @@ def check(root):
     guides=list((root/"Projects/TLaser1D").glob("**/*"))
     guides+=list((root/"Projects/PDetector").glob("User_Guide*.md"))
     for guide in guides:
-        if guide.suffix in (".md",".json") and re.search(r"github\.com/|git\s+clone",guide.read_text(encoding="utf-8"),re.I):
-            errors.append(str(guide.relative_to(root))+": public source/clone link")
+        if guide.suffix=='.md' and 'User_Guide' in guide.name and 'github.com/ZhenwenWan/'+('PDetector' if 'PDetector' in str(guide) else 'TLaser') not in guide.read_text(encoding='utf-8'):
+            errors.append(str(guide.relative_to(root))+": missing public source guide")
     for guide in root.glob("TLaser_User_Manual*.md"):
-        if re.search(r"github\.com/|git\s+clone",guide.read_text(encoding="utf-8"),re.I):
-            errors.append(guide.name+": legacy public source/clone link")
+        if 'github.com/ZhenwenWan/TLaser' not in guide.read_text(encoding='utf-8'):
+            errors.append(guide.name+": missing public source guide")
     return {"pages":len(files),"local_links_checked":checked,"passed":not errors,"errors":errors}
 
 

@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import matplotlib.tri as mtri
 import plotly.graph_objects as go
 import streamlit as st
+from ui_language import present,error_text,translate,progress_text
 from cae_jobs import start_job, read_jobs, job_path, cancel_job
 from cae_elmer import detect_lasers, runtime
 from cae_fields import read_vtu, available_fields
@@ -23,16 +24,16 @@ def jobs_panel(kind, t):
         return None
     ids = [job[0] for job in jobs]
     selected = st.selectbox(t("Saved runs", "已保存的运行"), ids, key=f"saved_{kind}",
-                            format_func=lambda key: f"{key[:8]} · {next(j[2]['state'] for j in jobs if j[0]==key)}")
+                            format_func=lambda key: f"{key[:8]} · {translate(next(j[2]['state'] for j in jobs if j[0]==key),t('EN','CN'))}")
     _, request, status = next(j for j in jobs if j[0] == selected)
     folder = job_path(selected)
-    st.write(f"{status['state']} · {status['stage']}")
+    st.write(translate(status["state"],t("EN","CN"))+" · "+progress_text(status["stage"],t))
     if (folder/"progress.json").exists():
         try:
             progress = json.loads((folder/"progress.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             progress = {}
-        st.caption(str(progress))
+        st.json(present(progress,t),expanded=False)
         done, total = progress.get("epoch", progress.get("done",0)), progress.get("epochs",progress.get("total",1))
         st.progress(min(1., done/max(1,total)))
     if status["state"] in {"queued", "running"}:
@@ -42,12 +43,12 @@ def jobs_panel(kind, t):
             cancel_job(selected)
             st.info(t("Cancellation requested; the worker will stop safely.", "已请求取消，后台任务将安全停止。"))
     with st.expander(t("Settings and logs", "设置与日志")):
-        st.json(request)
+        st.json(present(request,t))
         for name in ("worker.log", "solver.log"):
             if (folder/name).exists():
                 data = (folder/name).read_bytes()
                 st.download_button(name, data, f"{selected[:8]}_{name}", key=f"{kind}_{name}")
-                st.code(data[-5000:].decode("utf-8",errors="replace"), language="text")
+                st.caption(t("Download the solver log for its original diagnostic record.","下载求解器日志以查看原始诊断记录。"))
     return folder, status
 
 
@@ -73,9 +74,9 @@ def render_spatial_result(folder, t):
     points, triangles, raw=read_vtu(folder/frame)
     phase=st.slider(t("EM phase (degrees)", "电磁相位（度）"),0,360,0,15)
     fields=available_fields(points,triangles,raw,np.deg2rad(phase))
-    name=st.selectbox(t("Spatial field", "空间场量"),list(fields))
+    name=st.selectbox(t("Spatial field", "空间场量"),list(fields),format_func=lambda value:translate(value,t("EN","CN")))
     values=np.asarray(fields[name])
-    st.caption(f"min = {np.min(values):.6g} · max = {np.max(values):.6g}")
+    st.caption(t("Minimum","最小值")+f" = {np.min(values):.6g} · "+t("Maximum","最大值")+f" = {np.max(values):.6g}")
     logscale=st.checkbox(t("Logarithmic color scale (positive fields)", "对数色标（正值场）"))
     display=values.copy()
     if logscale:
@@ -89,7 +90,7 @@ def render_spatial_result(folder, t):
         fig, ax=plt.subplots(figsize=(10,4.5))
         triangulation=mtri.Triangulation(xyz[:,0],xyz[:,1],triangles)
         artist=ax.tripcolor(triangulation,display,shading="gouraud",cmap="viridis")
-        ax.set(xlabel="Transverse x (µm)",ylabel="Vertical y (µm)",title=name)
+        ax.set(xlabel=t("Transverse x (µm)","横向 x (µm)"),ylabel=t("Vertical y (µm)","垂直 y (µm)"),title=translate(name,t("EN","CN")))
         ax.set_aspect("equal")
         fig.colorbar(artist,ax=ax)
         fig.tight_layout(); st.pyplot(fig); plt.close(fig)
@@ -117,7 +118,7 @@ def render_spatial_result(folder, t):
                 pts,tris,data=read_vtu(folder/file)
                 v=available_fields(pts,tris,data,np.deg2rad(phase))[name]
                 history.append(dict(iteration=Path(file).stem,minimum=float(v.min()),maximum=float(v.max())))
-            st.dataframe(history,hide_index=True)
+            st.dataframe(present(history,t),hide_index=True)
     if (folder/'longitudinal.json').exists():
         result=json.loads((folder/'longitudinal.json').read_text())
         if 'electron_density_cm3' in result or 'source_methodology' in result:
@@ -126,12 +127,12 @@ def render_spatial_result(folder, t):
             longitudinal_view(folder,t)
             return
         st.markdown(t('#### Longitudinal cavity / spatial hole burning','#### 纵向腔体／空间烧孔'))
-        st.caption(f"MQW temperature: {result['active_temperature_K']:.4f} K · {result['current_source']}")
+        st.caption(t("MQW temperature","量子阱温度")+f": {result['active_temperature_K']:.4f} K")
         z=np.asarray(result['z_grid'])*1e4
         fig,axes=plt.subplots(1,2,figsize=(10,3.5))
-        axes[0].plot(z,result['P_plus'],label='Forward'); axes[0].plot(z,result['P_minus'],label='Backward'); axes[0].legend()
-        axes[0].set(xlabel='z (µm)',ylabel='Optical power (W)')
-        axes[1].plot(z,result['N']); axes[1].set(xlabel='z (µm)',ylabel='Carrier density (cm⁻³)')
+        axes[0].plot(z,result['P_plus'],label=t('Forward','正向')); axes[0].plot(z,result['P_minus'],label=t('Backward','反向')); axes[0].legend()
+        axes[0].set(xlabel='z (µm)',ylabel=t('Optical power (W)','光功率 (W)'))
+        axes[1].plot(z,result['N']); axes[1].set(xlabel='z (µm)',ylabel=t('Carrier density (cm⁻³)','载流子浓度 (cm⁻³)'))
         fig.tight_layout(); st.pyplot(fig); plt.close(fig)
         st.download_button(t('Download quasi-3D results','下载准三维结果'),(folder/'longitudinal.json').read_bytes(),'longitudinal.json')
 
@@ -152,7 +153,7 @@ def render_training_jobs(c,t):
         with st.expander(t("Sampling ranges", "采样范围")):
             for key in KEYS:
                 low,high=DESIGN_BOUNDS[key]
-                ranges[key]=st.slider(key,float(low),float(high),(float(low),float(high)),key=f"train_range_{key}")
+                ranges[key]=st.slider(translate(key,t("EN","CN")),float(low),float(high),(float(low),float(high)),key=f"train_range_{key}")
         submitted=st.form_submit_button(t("Generate data and train model", "生成数据并训练模型"),type="primary")
     if submitted:
         if any(a>=b for a,b in ranges.values()):
@@ -167,13 +168,13 @@ def render_training_jobs(c,t):
     folder,status=selected
     if (folder/"model/training_history.json").exists():
         history=json.loads((folder/"model/training_history.json").read_text())
-        st.line_chart({"Training loss":history})
+        st.line_chart({t("Training loss","训练损失"):history})
     if not (folder/"evaluation.json").exists() or status["state"] not in {"completed","candidate"}:
         return
     report=json.loads((folder/"evaluation.json").read_text())
     rows=[{"Split":split,"Output":name,**metrics} for split in ("validation","test")
           for name,metrics in report[split]["groups"].items()]
-    st.dataframe(rows,hide_index=True)
+    st.dataframe(present(rows,t),hide_index=True)
     st.caption(t("Errors are relative to simulated targets, not measured-device accuracy.", "误差相对仿真目标计算，不代表实测器件精度。"))
     if report["eligible"]:
         st.success(t("Validation gates passed. Model is available for explicit activation.", "已通过验证门限，可主动选择启用此模型。"))

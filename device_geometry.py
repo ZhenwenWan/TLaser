@@ -1,5 +1,6 @@
 """Dimension-driven device views with physical active-region coordinates."""
 from device_model import geometry_model
+from ui_language import translate
 
 
 def geometry_3d(config, lang="EN", true_scale=False, show_context=True, exploded=0,
@@ -50,7 +51,7 @@ def geometry_3d(config, lang="EN", true_scale=False, show_context=True, exploded
         z = [v+offset for v in [z0,z0,z0,z0,z1,z1,z1,z1]]
         name = names[index] if cn else part["name"]
         info = (f"{name}<br>{part['material']}<br>"
-                f"{sx:g} × {size['y']:g} × {size['z']:g} µm<br>{part['role']}")
+                f"{sx:g} × {size['y']:g} × {size['z']:g} µm<br>{translate(part['role'],lang)}")
         if index >= 13:
             info += f"<br>R{index-12} = {c['boundaries'][index-13]['reflectivity']:g}"
         group = str(index)
