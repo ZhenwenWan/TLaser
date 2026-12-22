@@ -103,9 +103,91 @@ TEXT={
 }
 
 
+# Shared labels for result views, configuration summaries and chart legends.
+# Canonical keys/values in saved files and solver inputs are never translated.
+TEXT.update({
+ 'Injected Current':'注入电流','LP01 Mode':'LP01 模式','Aperture Radius':'孔径半径',
+ 'Electrons':'电子','Holes':'空穴','Monitored Data':'监测数据',
+ 'E_plus_real':'正向光场实部','E_plus_imag':'正向光场虚部',
+ 'E_minus_real':'反向光场实部','E_minus_imag':'反向光场虚部',
+ 'CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH':'已收敛：目标函数相对变化满足容差',
+ 'CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL':'已收敛：投影梯度满足容差',
+ '`gtol` termination condition is satisfied.':'梯度容差已满足。',
+ '`ftol` termination condition is satisfied.':'目标函数变化容差已满足。',
+ '`xtol` termination condition is satisfied.':'参数变化容差已满足。',
+ 'Approximate neural fields; not Newton-converged':'神经场为近似结果，不等同于牛顿收敛场',
+ 'app':'应用','schema_version':'格式版本','solver_fingerprint':'求解器指纹',
+ 'config_id':'配置标识','passed':'已通过','gates':'验证门限','details':'详情',
+ 'layers':'分层','role':'层类型','n-cladding':'n 型包层','n-waveguide':'n 侧波导',
+ 'active':'有源层','p-waveguide':'p 侧波导','p-cladding':'p 型包层',
+ 'thickness_um':'厚度 (µm)','donor_cm3':'施主浓度 (cm⁻³)','acceptor_cm3':'受主浓度 (cm⁻³)',
+ 'index':'折射率','kappa_W_mK':'热导率 (W/m·K)','cells_per_layer':'每层网格数',
+ 'gain_m1':'对数增益 (m⁻¹)','tau_s':'载流子寿命 (s)',
+ 'thermal_resistance_K_W':'封装热阻 (K/W)','ambient_K':'环境温度 (K)',
+ 'rear_reflectivity':'后镜反射率','front_reflectivity':'前镜反射率',
+ 'wavelength_nm':'波长 (nm)','group_index':'群折射率','beta':'自发辐射耦合系数',
+ 'transparency_m3':'透明载流子密度 (m⁻³)','intrinsic_m3':'本征载流子浓度 (m⁻³)',
+ 'B_m3_s':'辐射复合系数 (m³/s)','C_m6_s':'俄歇复合系数 (m⁶/s)',
+ 'electron_mobility_m2_Vs':'电子迁移率 (m²/V·s)','hole_mobility_m2_Vs':'空穴迁移率 (m²/V·s)',
+ 'isothermal':'等温对照','voltages_V':'电压扫描 (V)','voltage_V':'电压 (V)',
+ 'positive_carriers':'载流子浓度为正','temperature_range_K':'温度范围 (K)',
+ 'current_mean_A_m2':'平均电流密度 (A/m²)','current_spread_A_m2':'电流密度差值 (A/m²)',
+ 'current_relative_spread':'电流密度相对差值','heat_integrals_W_m2':'热源积分 (W/m²)',
+ 'joule':'焦耳热','recombination':'复合','external':'外部热源',
+ 'heat_outflow_W_m2':'流出热通量 (W/m²)','lattice_balance_W_m2':'晶格热平衡残差 (W/m²)',
+ 'lattice_balance_relative':'晶格热平衡相对残差','lattice_balance_enforced':'已施加晶格热平衡',
+ 'gauss_balance_C_m2':'高斯定律残差 (C/m²)','carrier_balance_A_m2':'载流子平衡残差 (A/m²)',
+ 'electrical_work_W_m2':'电功率密度 (W/m²)','closure':'闭合假设',
+ 'maximum_residual':'最大残差','photon_residual':'光子平衡残差','history':'历史',
+ 'residual':'残差','continuation':'延续求解','devices':'器件','limits':'门限',
+ 'floors':'归一化下限','current_A':'电流 (A)','power_W':'光功率 (W)',
+ 'baseline_fresh':'基准结果与求解器一致','baseline_nonlinear':'非线性基准已通过',
+ 'photon_balance':'光子平衡','current_conservation':'电流守恒','heat_conservation':'热量守恒',
+ 'lasing':'激射','output_below_electrical_input':'光输出低于电输入',
+ 'dataset_complete_and_fresh':'数据集完整且与求解器一致','whole_device_split_disjoint':'整器件数据划分互不重叠',
+ 'accepted_neural_model':'神经模型已接受','independent_test_accuracy':'独立测试精度',
+ 'calibration_fresh_physics_recheck':'标定已通过新的物理复核',
+ 'calibration_recovered_hidden_option':'标定恢复隐藏参数','inverse_target_match':'逆向目标匹配',
+ 'campaign_feedback_gated':'实验反馈已通过门限','campaign_physics_verified':'实验已通过物理复核',
+ 'campaign_fresh':'实验与求解器一致','three_independent_experiments':'三个独立实验',
+ 'mesh_refinement':'网格加密','scope':'适用范围','comparison':'对比',
+ 'current_relative_difference':'电流相对差值','power_relative_difference':'光功率相对差值',
+ 'calibration_internal_loss_error_m1':'标定内部光损耗误差 (m⁻¹)',
+ 'calibration_physics_error':'标定物理复核误差','best_inverse_verified_score':'最佳逆向复核得分',
+ 'before':'之前','after':'之后','estimated_config':'估计配置','configuration':'配置',
+ 'geometry':'几何','optical':'光学','physical':'物性','operating':'运行条件',
+ 'nodes':'节点数','triangles':'三角形数','material_regions':'材料区域数','dimension':'维度',
+ 'settings':'设置','kind':'类型','status':'状态','seconds':'耗时 (s)',
+ 'errors':'误差','feedback':'反馈','native_physics_training':'原生物理训练',
+ 'front_power_W':'前端面光功率 (W)','rear_power_W':'后端面光功率 (W)',
+ 'optical_power_W':'光功率 (W)','peak_temperature_K':'最高温度 (K)',
+ 'photons_m3':'光子密度 (m⁻³)','modal_gain_m1':'模式增益 (m⁻¹)',
+ 'total_loss_m1':'总光损耗 (m⁻¹)','semiconductor':'半导体模型','terminal_points':'端口曲线点',
+ 'check':'检查项','checks':'检查项','value':'数值','limit':'门限',
+ 'numerical_checks_passed':'数值检查已通过','metrics':'指标',
+ 'Local carrier balance':'局部载流子平衡','Rear mirror boundary':'后镜边界',
+ 'Front mirror boundary':'前镜边界','Gain consistency':'增益一致性',
+ 'Facet output accounting':'端面输出核算','Integrated photon transport':'光子输运积分',
+ 'Adaptive transport residual':'自适应输运残差',
+ 'Finite positive carriers and powers':'载流子与光功率有限且为正',
+ 'Nonlinear solver reported convergence':'非线性求解器已报告收敛',
+ 'Transverse carriers steady-state change':'横向载流子稳态变化',
+ 'Transverse temperature steady-state change':'横向温度稳态变化',
+ 'Transverse vectorhelmholtz steady-state change':'横向矢量光场稳态变化',
+ 'Finite transverse fields':'横向物理场均为有限值',
+ 'MQW area handoff':'量子阱面积传递','MQW temperature handoff':'量子阱温度传递',
+ 'Outer loop reported convergence':'外层迭代已报告收敛',
+ 'Effective common direct-gap material; five-layer doping/index/kappa; Boltzmann; no band offsets or quantum confinement':'统一等效直接带隙材料；五层掺杂、折射率与热导率独立；使用玻尔兹曼统计，未包含带阶或量子限制。',
+ 'Reduced steady JE + SRH/Auger pair heat + internal photon absorption; radiative/stimulated pair energy escapes. No carrier-energy transport.':'简化稳态焦耳热、SRH／俄歇复合热与内部光子吸收；辐射／受激复合能量逸出，未包含载流子能量输运。',
+ 'Software and reduced-model numerical verification; not validation against measured devices or a release of the optional external Lasers runtime.':'软件及简化模型数值验证；尚无实测器件验证，未包含可选外部 Lasers 运行环境。',
+ '32 versus 64 cells per layer at 0.9 V; each sweep starts from equilibrium':'在 0.9 V 比较每层 32 与 64 个网格；每次扫描从平衡态开始。',
+ 'synthetic simulator demonstration':'合成模拟器演示','whole device curves':'整器件曲线',
+})
+
+
 def translate(value,language='EN'):
     value=str(value)
-    bilingual=re.fullmatch(r'(.+?)\s*/\s*([\u4e00-\u9fff].*)',value)
+    bilingual=re.fullmatch(r'([^\u4e00-\u9fff]+?)\s*/\s*([\u4e00-\u9fff].*)',value)
     if bilingual:return bilingual[2] if language=='CN' else bilingual[1].strip()
     if language!='CN':
         return value
@@ -115,7 +197,7 @@ def translate(value,language='EN'):
     # Prefixes retain numbers, units and paths while translating the prose.
     for en,cn in sorted(TEXT.items(),key=lambda item:-len(item[0])):
         if (en.endswith((': ',':','：')) or en.rstrip().endswith(':**')) and value.startswith(en):
-            return cn+value[len(en):]
+            return cn+translate(value[len(en):],language)
     return value
 
 

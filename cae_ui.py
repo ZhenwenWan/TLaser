@@ -65,7 +65,7 @@ def render_spatial_result(folder, t):
                  "已生成求解结果，请在工程使用前审阅收敛性与场量范围。"))
     if report.get("warnings"):
         with st.expander(t("Solver diagnostics", "求解器诊断"), expanded=True):
-            st.code("\n".join(report["warnings"]), language="text")
+            st.write("\n".join(error_text(message,t) for message in report["warnings"]))
     a,b,d=st.columns(3)
     a.metric(t("Mesh nodes", "网格节点"),report["nodes"])
     b.metric(t("Triangles", "三角形"),report["triangles"])
@@ -109,7 +109,7 @@ def render_spatial_result(folder, t):
         cut=st.slider(t('Horizontal cut y (µm)','水平截面 y (µm)'),float(xyz[:,1].min()),float(xyz[:,1].max()),float(np.median(xyz[:,1])))
         x=np.linspace(xyz[:,0].min(),xyz[:,0].max(),250)
         probe=mtri.LinearTriInterpolator(mtri.Triangulation(xyz[:,0],xyz[:,1],triangles),values)(x,np.full_like(x,cut))
-        fig,ax=plt.subplots(figsize=(9,3)); ax.plot(x,probe); ax.set(xlabel='x (µm)',ylabel=name)
+        fig,ax=plt.subplots(figsize=(9,3)); ax.plot(x,probe); ax.set(xlabel='x (µm)',ylabel=translate(name,t('EN','CN')))
         st.pyplot(fig); plt.close(fig)
         csv=io.StringIO(); np.savetxt(csv,np.column_stack((x,probe.filled(np.nan))),delimiter=',',header='x_um,value',comments='')
         st.download_button(t('Download probe CSV','下载探针 CSV'),csv.getvalue(),'probe.csv')

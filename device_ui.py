@@ -91,7 +91,8 @@ def render_device_model(c, lang, t):
                 st.session_state.ridge_config = loads(upload.getvalue())
                 st.session_state.ridge_fit = None
                 st.session_state.ridge_applied = False
-                st.session_state.pop("ridge_dimension_table",None)
+                for language in ("EN","CN"):
+                    st.session_state.pop("ridge_dimension_table__"+language,None)
                 for key in DESIGN_BOUNDS:
                     st.session_state.pop(f"ridge_{key}", None)
                 st.rerun()
@@ -112,7 +113,7 @@ def render_device_model(c, lang, t):
                'Value':dims[key]} for i,axis,key,_ in DIMENSIONS]
         with st.form('ridge_dimensions'):
             table=st.data_editor(rows,hide_index=True,num_rows='fixed',width='stretch',height=600,
-                disabled=['Part','Dimension'],key='ridge_dimension_table',
+                disabled=['Part','Dimension'],key='ridge_dimension_table__'+lang,
                 column_config={'Part':st.column_config.TextColumn(t('Part','部件'),width='medium'),
                                'Dimension':st.column_config.TextColumn(t('Dimension','尺寸'),width='small'),
                                'Value':st.column_config.NumberColumn(t('Value (µm)','数值 (µm)'),width='small',min_value=.001,format='%.3f',required=True)})
@@ -230,7 +231,7 @@ def render_calibration(c, t):
                 "voltage_V": [1.5]*5, "optical_power_W": [.001]*5,
                 "metadata": {**c["geometry"], **c["optical"], "T0": c["operating"]["T0_K"], "source": "replace_example_values"}}
     st.download_button(t("Measurement JSON template", "测量 JSON 模板"), json.dumps(template, indent=2), "tlaser_liv_template.json", "application/json")
-    selected = st.multiselect(t("Parameters to estimate", "待估计参数"), list(PHYSICAL_BOUNDS), default=["R_series"], key="ridge_selected")
+    selected = language_choice("multiselect", t("Parameters to estimate", "待估计参数"), list(PHYSICAL_BOUNDS), default=["R_series"], key="ridge_selected", format_func=lambda value:translate(value,t('EN','CN')), t=t)
     st.caption(t("Start with a small identifiable subset. Five-parameter LIV fits can be ambiguous.",
                  "建议先选择少量可辨识参数；五参数 LIV 拟合可能不唯一。"))
     if st.button(t("Run calibration", "运行标定"), type="primary"):
@@ -246,7 +247,7 @@ def render_calibration(c, t):
             st.error(error_text(ex,t))
     fit = st.session_state.ridge_fit
     if fit:
-        st.write(t("Optimizer", "优化器"), fit["message"])
+        st.write(t("Optimizer", "优化器"), progress_text(fit["message"],t))
         a, b = st.columns(2)
         a.metric(t("Normalized loss before", "拟合前归一化损失"), f"{fit['loss_before']:.6g}")
         b.metric(t("Normalized loss after", "拟合后归一化损失"), f"{fit['loss_after']:.6g}")

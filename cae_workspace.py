@@ -170,8 +170,8 @@ def longitudinal_view(folder,t):
         else:
             st.warning(t('1D multiphysics residuals have not converged.','一维多物理残差尚未收敛。'))
         fig,axes=plt.subplots(2,2,figsize=(10,7))
-        axes[0,0].plot(z,result['electron_density_cm3'],label='Electrons')
-        axes[0,0].plot(z,result['hole_density_cm3'],label='Holes',linestyle='--'); axes[0,0].legend()
+        axes[0,0].plot(z,result['electron_density_cm3'],label=t('Electrons','电子'))
+        axes[0,0].plot(z,result['hole_density_cm3'],label=t('Holes','空穴'),linestyle='--'); axes[0,0].legend()
         axes[0,0].set(ylabel=translate('Density (cm⁻³)',t("EN","CN")))
         axes[0,1].plot(z,result['potential_V']); axes[0,1].set(ylabel=translate('Potential (V)',t("EN","CN")))
         axes[1,0].plot(z,result['temperature_K']); axes[1,0].set(ylabel=translate('Temperature (K)',t("EN","CN")))
@@ -185,7 +185,7 @@ def longitudinal_view(folder,t):
         select=(wave_z>=limits[0])&(wave_z<=limits[1])
         fig,ax=plt.subplots(figsize=(10,3))
         for key in ('EM_real','EM_imag'):
-            ax.plot(wave_z[select],np.asarray(result[key])[select],label=key)
+            ax.plot(wave_z[select],np.asarray(result[key])[select],label=translate(key,t("EN","CN")))
         ax.set(xlabel='z (µm)',ylabel=translate('Optical amplitude (√W)',t("EN","CN"))); ax.legend()
         st.pyplot(fig); plt.close(fig)
         st.dataframe(present(result['residual_history'],t),hide_index=True)

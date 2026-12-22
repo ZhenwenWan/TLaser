@@ -56,7 +56,7 @@ def device_inputs(c,t):
         with stack:
             table=pd.DataFrame([{**layer,'role':t(*names)}
                 for layer,names in zip(c['layers'],LAYER_NAMES)])
-            layers=st.data_editor(table,disabled=['role'],hide_index=True,width='stretch',key=f'laser1d_layers_{revision}',
+            layers=st.data_editor(table,disabled=['role'],hide_index=True,width='stretch',key=f'laser1d_layers_{revision}__'+t('EN','CN'),
                 column_config={
                     'role':st.column_config.TextColumn(t('Layer','层')),
                     'thickness_um':st.column_config.NumberColumn(t('Thickness (µm)','厚度 (µm)'),min_value=.02,max_value=5.,step=.01,required=True),

@@ -1,5 +1,6 @@
 """Language selection controls app text without resetting device/menu state."""
 from pathlib import Path
+import json
 import re
 import unittest
 from unittest.mock import patch
@@ -11,15 +12,67 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def labels(app):
     values=[]
-    for kind in ['title','header','subheader','caption','markdown','info','warning','error','success','button','checkbox','radio','selectbox','metric','expander','file_uploader','number_input']:
+    for kind in ['title','header','subheader','caption','markdown','info','warning','error','success','button','checkbox','radio','selectbox','multiselect','metric','expander','tabs','file_uploader','number_input','download_button','text_input','text_area','toggle']:
         for item in getattr(app,kind,[]):
             value=getattr(item,'label',getattr(item,'value',''))
             if isinstance(value,str):values.append(value)
-            if kind in ['radio','selectbox']:values.extend(item.options)
+            if kind in ['radio','selectbox','multiselect']:values.extend(item.options)
     return values
 
 
 class UILanguageTests(unittest.TestCase):
+    def test_chinese_result_views_translate_nested_diagnostics_and_metadata(self):
+        native=json.loads((ROOT/'tlaser1d/results/example/result.json').read_text())
+        documents=[native['config'],native['profiles'][-1]['diagnostics'],
+                   json.loads((ROOT/'tlaser1d/results/acceptance.json').read_text())]
+        def check_keys(value):
+            if isinstance(value,dict):
+                for key,item in value.items():
+                    if re.search('[a-zA-Z]',key):
+                        self.assertNotEqual(translate(key,'CN'),key,key)
+                    check_keys(item)
+            elif isinstance(value,list):
+                for item in value:check_keys(item)
+        for document in documents:
+            original=json.dumps(document,sort_keys=True)
+            check_keys(document)
+            present(document,lambda en,cn:cn)
+            self.assertEqual(json.dumps(document,sort_keys=True),original)
+        # A Chinese phrase containing a slash is already localized.
+        self.assertEqual(translate('深度 / 厚度 (µm)','EN'),'深度 / 厚度 (µm)')
+
+    def test_vcsel_legends_and_manual_calibration_follow_language(self):
+        texts=[]
+        def capture(fig,**kwargs):
+            for ax in fig.axes:
+                texts.extend([ax.get_title(),ax.get_xlabel(),ax.get_ylabel()])
+                texts.extend(line.get_label() for line in ax.lines if not line.get_label().startswith('_'))
+                if ax.get_legend():texts.extend(x.get_text() for x in ax.get_legend().get_texts())
+        with patch('streamlit.pyplot',side_effect=capture), \
+             patch('cae_workspace.read_jobs',return_value=[]), \
+             patch('cae_ui.read_jobs',return_value=[]),patch('mesh_ui.read_jobs',return_value=[]):
+            app=AppTest.from_file(str(ROOT/'app_tlaser3d.py'),default_timeout=120).run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            app.multiselect(key='ridge_selected__EN').set_value(['R_series','alpha_i']).run()
+            app.selectbox(key='tlaser3d_language__EN').set_value('CN').run()
+            self.assertEqual(app.multiselect(key='ridge_selected__CN').value,['R_series','alpha_i'])
+            self.assertIn('串联电阻 Rs',app.multiselect(key='ridge_selected__CN').options)
+            texts.clear()
+            app.selectbox(key='tlaser3d_device__CN').set_value('vcsel').run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertIn('注入电流',texts)
+            self.assertIn('孔径半径',texts)
+            self.assertNotIn('Injected Current',texts)
+            app.radio(key='tlaser3d_mode__CN').set_value('calibration').run()
+            next(c for c in app.checkbox if c.label=='启用手动滑块调整').check().run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertIn('目标数据',texts)
+            self.assertIn('手动拟合',texts)
+            texts.clear()
+            app.selectbox(key='tlaser3d_language__CN').set_value('EN').run()
+            self.assertFalse(app.exception,[e.message for e in app.exception])
+            self.assertFalse(any(re.search('[\u4e00-\u9fff]',value) for value in labels(app)+texts))
+
     def test_sidebar_navigation_and_language_preserve_device(self):
         app=AppTest.from_file(str(ROOT/'app_tlaser1d.py'),default_timeout=120).run()
         self.assertEqual(len(app.sidebar.radio),1)
@@ -34,6 +87,10 @@ class UILanguageTests(unittest.TestCase):
                 self.assertFalse(app.error,[e.value for e in app.error])
                 self.assertEqual(app.session_state.laser1d_config['internal_loss_m1'],1010.)
                 self.assertFalse(any('TLaser3D' in value for value in labels(app)))
+                if name=='Simulator':
+                    from tlaser1d.ui_components import LAYER_NAMES
+                    layers=next(frame.value for frame in app.dataframe if 'role' in frame.value.columns)
+                    self.assertEqual(layers['role'].tolist(),[pair[language=='CN'] for pair in LAYER_NAMES])
                 if language=='EN':
                     self.assertFalse(any(re.search('[\u4e00-\u9fff]',value) for value in labels(app)))
             app.radio(key='laser1d_workspace__'+app.session_state.laser1d_language).set_value('Calibrator').run()
