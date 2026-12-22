@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import zipfile
 import streamlit as st
-from ui_language import language_choice
+from ui_language import language_choice,configure_ui_language
 from .config import default_config
 from .store import save_run
 from ui_language import error_text,present
@@ -43,6 +43,7 @@ def main():
     st.set_page_config(page_title='TLaser1D',page_icon=':material/flare:',layout='wide',initial_sidebar_state='expanded')
     st.session_state.setdefault('laser1d_language','EN')
     language=st.session_state.laser1d_language
+    configure_ui_language(language)
     t=lambda en,cn:cn if language=='CN' else en
     st.sidebar.title('TLaser1D')
     lang=language_choice('selectbox','语言' if language=='CN' else 'Language',['EN','CN'],

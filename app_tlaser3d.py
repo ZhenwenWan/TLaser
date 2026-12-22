@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import numpy as np
 import streamlit as st
-from ui_language import language_choice
+from ui_language import language_choice,configure_ui_language
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -21,6 +21,7 @@ from ui_language import translate,error_text,configure_matplotlib
 configure_matplotlib()
 st.session_state.setdefault('tlaser3d_language','EN')
 lang=st.session_state.tlaser3d_language
+configure_ui_language(lang)
 t=lambda en,cn:cn if lang=='CN' else en
 _tr=lambda value:translate(value,lang)
 

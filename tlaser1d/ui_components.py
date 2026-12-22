@@ -56,12 +56,18 @@ def device_inputs(c,t):
         with stack:
             table=pd.DataFrame([{**layer,'role':t(*names)}
                 for layer,names in zip(c['layers'],LAYER_NAMES)])
-            layers=st.data_editor(table,disabled=['role'],hide_index=True,width='stretch',key=f'laser1d_layers_{revision}__'+t('EN','CN'),
+            # Streamlit rejects integer-valued numbers above 2^53 even in float
+            # columns. Scale only the editor view, restoring cm^-3 on submission.
+            table=table.astype({'donor_cm3':float,'acceptor_cm3':float})
+            table[['donor_cm3','acceptor_cm3']]/=1e18
+            st.caption(t('Doping units: 10¹⁸ cm⁻³ (0.5 = 5 × 10¹⁷ cm⁻³).',
+                '掺杂浓度单位：10¹⁸ cm⁻³（0.5 = 5 × 10¹⁷ cm⁻³）。'))
+            layers=st.data_editor(table,disabled=['role'],hide_index=True,width='stretch',key=f'laser1d_layers_{revision}__'+t('EN','CN')+'_scaled',
                 column_config={
                     'role':st.column_config.TextColumn(t('Layer','层')),
                     'thickness_um':st.column_config.NumberColumn(t('Thickness (µm)','厚度 (µm)'),min_value=.02,max_value=5.,step=.01,required=True),
-                    'donor_cm3':st.column_config.NumberColumn(t('Donors (cm⁻³)','施主 (cm⁻³)'),min_value=0.,max_value=1e18,format='scientific',required=True),
-                    'acceptor_cm3':st.column_config.NumberColumn(t('Acceptors (cm⁻³)','受主 (cm⁻³)'),min_value=0.,max_value=1e18,format='scientific',required=True),
+                    'donor_cm3':st.column_config.NumberColumn(t('Donors (10¹⁸ cm⁻³)','施主 (10¹⁸ cm⁻³)'),min_value=0.,max_value=1.,format='%.6g',required=True),
+                    'acceptor_cm3':st.column_config.NumberColumn(t('Acceptors (10¹⁸ cm⁻³)','受主 (10¹⁸ cm⁻³)'),min_value=0.,max_value=1.,format='%.6g',required=True),
                     'index':st.column_config.NumberColumn(t('Refractive index','折射率'),min_value=1.,max_value=5.,step=.01,required=True),
                     'kappa_W_mK':st.column_config.NumberColumn(t('Conductivity (W/m·K)','热导率 (W/m·K)'),min_value=1.,max_value=500.,required=True)})
             st.caption(t('Applied structure preview; edits take effect after Apply device inputs.',
@@ -88,6 +94,8 @@ def device_inputs(c,t):
         edited['layers']=layers.to_dict('records')
         for layer,original in zip(edited['layers'],c['layers']):
             layer['role']=original['role']
+            layer['donor_cm3']*=1e18
+            layer['acceptor_cm3']*=1e18
         edited['voltages_V']=[float(v.strip()) for v in volts.split(',')]
         st.session_state.laser1d_config=validate(edited)
         st.session_state.laser1d_config_revision+=1
