@@ -1,28 +1,20 @@
 # TLaser1D · User guide
 
-## Public download
+## Public source access
 
-Download TLaser-Windows-x64-2026.12.22.zip from https://zhenwenwan.github.io/Pages/Downloads/TLaser-Windows-x64-2026.12.22.zip. Application access is public; no account or access request is required. This is a Windows x64 local web application.
+TLaser source code is publicly available at https://github.com/ZhenwenWan/TLaser. Clone the repository to get the source. No account or access request is required.
 
-## Install Python once
+## Install Python and dependencies
 
-Install the official Python install manager from https://www.python.org/downloads/windows/, then run py install 3.12 in a terminal to obtain 64-bit CPython 3.12. If you already have 64-bit CPython 3.12, skip this step. The Windows application installer uses this tested Python version.
-
-## Extract and install
-
-Extract the ZIP completely into a writable folder such as C:\Apps\TLaser. Open the extracted TLaser folder and double-click Install.cmd. It creates a local .venv and downloads CPU dependencies; the first install requires internet, several minutes and about 4 GB of free disk space. Wait for Installation complete. If an error appears, read it in the console and rerun Install.cmd after fixing it.
+Use 64-bit Python 3.12 from https://www.python.org/downloads/windows/. Run git clone https://github.com/ZhenwenWan/TLaser.git, then cd TLaser. Create the environment with python3.12 -m venv .venv, then run .\.venv\Scripts\python.exe -m pip install -r requirements.txt. The first dependency installation needs internet and can take several minutes.
 
 ## Start the application
 
-Double-click Start_TLaser1D.cmd. The browser opens at http://127.0.0.1:8502. Keep the terminal open; Ctrl+C stops the server. Normal startup uses installed local files and does not download updates. To choose another port, run Start_TLaser1D.cmd --port 8512 from a terminal.
+Run .\run_tlaser1d.ps1. The browser opens at http://127.0.0.1:8502. Keep the terminal open; Ctrl+C stops the server. Normal startup uses local files without updating them. To choose another port, run .\run_tlaser1d.ps1 -Port 8512. On Linux/macOS, activate the environment and run python -m streamlit run app_tlaser1d.py --server.port 8502.
 
 ## Save and update
 
-Export cases, models and results before replacing an installation. For an update, extract the new package into a new folder, run its Install.cmd and import your saved data. Do not copy the old .venv across releases. Local addresses are served on your own computer, not a hosted online simulation service.
-
-## Source code and installation from source
-
-TLaser source code is public at https://github.com/ZhenwenWan/TLaser. Download https://github.com/ZhenwenWan/TLaser/archive/refs/heads/main.zip or run git clone https://github.com/ZhenwenWan/TLaser.git. In the TLaser folder, create a Python 3.12 virtual environment, install requirements.txt, then run .\run_tlaser1d.ps1. On Linux/macOS, run python -m streamlit run app_tlaser1d.py --server.port 8502.
+Export cases, models and results before updating. Stop the server with Ctrl+C. In the cloned repository run git pull --ff-only origin main, then .\.venv\Scripts\python.exe -m pip install -r requirements.txt and restart the selected launcher. Git preserves local changes and refuses unsafe merges. Local addresses are served on your own computer, not a hosted simulation service.
 
 
 ### Simulator

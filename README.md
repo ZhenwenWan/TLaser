@@ -13,17 +13,16 @@ Simulator → PINN surrogate → Calibrator → Inverse designer workflow.
 Both apps can run simultaneously. The legacy `app.py` and `run_tlaser.ps1`
 remain aliases for TLaser3D. A 3D geometry view does not imply a full 3D PDE solve.
 
-## Public application download
+## Public source access
 
-Download the Windows x64 application bundle and follow the bilingual installation
-guides from [the application page](https://zhenwenwan.github.io/Pages/TLaser.html#application-access).
-Extract the ZIP, run `Install.cmd` once, then use `Start_TLaser1D.cmd` or
-`Start_TLaser3D.cmd`. No account or access request is required.
+Clone [the public repository](https://github.com/ZhenwenWan/TLaser) and follow
+the bilingual installation guides on [the project page](https://zhenwenwan.github.io/Pages/TLaser.html#application-access).
+Create the environment with `python3.12 -m venv .venv`, install `requirements.txt`,
+then run `run_tlaser1d.ps1` or `run_tlaser3d.ps1`.
 
-Windows x64 应用包及中英文安装指南见
-[应用页面](https://zhenwenwan.github.io/Pages/TLaser_CN.html#application-access)。
-完整解压 ZIP，首次运行 `Install.cmd`，然后双击 `Start_TLaser1D.cmd` 或
-`Start_TLaser3D.cmd`。无需账号或申请访问权限。
+源代码与中英文安装指南见[项目页面](https://zhenwenwan.github.io/Pages/TLaser_CN.html#application-access)。
+克隆公开仓库后，使用 `python3.12 -m venv .venv` 创建环境，安装 `requirements.txt`，
+再运行 `run_tlaser1d.ps1` 或 `run_tlaser3d.ps1`。无需账号或申请访问权限。
 
 Maintainer packaging instructions: [distribution/README.md](distribution/README.md).
 
@@ -32,7 +31,7 @@ Maintainer packaging instructions: [distribution/README.md](distribution/README.
 Python 3.12 is the tested interpreter. From a fresh checkout:
 
 ```powershell
-python -m venv .venv
+python3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 .\run_tlaser3d.ps1
@@ -56,10 +55,9 @@ imports. Use `-Update` for an authenticated update (15-second fetch timeout).
 Bundled predictions use numerically equivalent NumPy inference; training still
 uses PyTorch. Source code is public at [TLaser](https://github.com/ZhenwenWan/TLaser)
 and [PDetector](https://github.com/ZhenwenWan/PDetector). The project pages provide
-source ZIPs, clone/install instructions and the ready-to-install Windows app package.
+clone/install instructions for both applications.
 
-TLaser 与 PDetector 的源代码均已重新公开。中英文项目页面提供源码 ZIP、克隆与
-安装说明，以及 Windows 应用安装包。
+TLaser 与 PDetector 的源代码均已公开。中英文项目页面提供仓库链接及克隆与安装说明。
 
 ## TLaser1D
 
@@ -228,7 +226,7 @@ width/thickness do not redefine its epitaxial layer dimensions.
 Initialize the virtual environment and install dependencies in a PowerShell window:
 ```powershell
 # Create virtual environment
-python -m venv .venv
+python3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
 # Install requirements

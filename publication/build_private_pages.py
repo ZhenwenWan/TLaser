@@ -1,4 +1,4 @@
-"""Private-source public brochures: retained TLaser3D and PDetector-style TLaser1D."""
+"""Public project pages: retained TLaser3D and PDetector-style TLaser1D."""
 from pathlib import Path
 import html,json,re
 from shutil import copyfile,copytree
@@ -32,8 +32,8 @@ def shell(title,body,cn=False,prefix=''):
 for cn in (False,True):
     s='_CN' if cn else ''
     T=lambda en,zh:zh if cn else en
-    access_text=T('Download the Windows x64 application, extract it, run Install.cmd once, then start either independent application. Application access is public; no account or access request is required.',
-        '下载 Windows x64 应用并完整解压，首次运行 Install.cmd 安装依赖，然后分别启动两个独立应用。应用公开提供，无需账号或申请访问权限。')
+    access_text=T('Clone the public repository, create a Python 3.12 environment and install dependencies, then start either independent application.',
+        '克隆公开仓库，创建 Python 3.12 虚拟环境并安装依赖后，即可分别启动两个独立应用。')
     access=html.escape(access_text)
     top='<div class="pd-top"><a href="../../TLaser'+s+'.html">← TLaser</a><span><a href="index'+('' if cn else '_CN')+'.html">'+T('中文版','English')+'</a></span></div>'
     hero='<header class="pd-hero"><div class="pd-kicker">'+T('Five-layer semiconductor laser','五层半导体激光器')+'</div><h1>TLaser1D</h1><p class="pd-subtitle">'+T('A closed-loop workspace for laser simulation, learning, calibration and inverse design.','连接激光器仿真、学习、标定与逆向设计的闭环工作区。')+'</p><p class="pd-lead">'+T('A compact five-layer physical model connects a native simulator, a guarded physics-informed surrogate, parameter calibration and iterative-experiment based design.','紧凑的五层物理模型连接原生模拟器、经过验证的物理信息代理模型、参数标定和基于迭代实验的设计。')+'</p><div class="pd-actions"><a class="pd-btn" href="#user-guide">'+T('User guide','用户指南')+'</a><a class="pd-btn secondary" href="#implementation">'+T('Validation evidence','验证证据')+'</a></div></header>'
@@ -62,7 +62,7 @@ for cn in (False,True):
     guide3='<div class="pd-top"><a href="TLaser3D'+s+'.html">← TLaser3D</a></div><section class="pd-section"><h1>TLaser3D</h1>'+access_html(cn,workspace='TLaser3D')+'<p>'+T('The existing Geometry, Mesh, Simulator, PINN, Prediction and Calibration workspaces remain available. Spatial field jobs require the compatible external Lasers/Elmer/Gmsh environment. The 3D assembly is a geometry reference; the connected physics couples longitudinal 1D and transverse 2D. Keep the terminal open; Ctrl+C stops the server.','保留原有几何、网格、模拟器、PINN、预测和标定工作区。空间场作业需要兼容的外部 Lasers/Elmer/Gmsh 环境。三维装配用于几何参考，物理模型耦合纵向一维与横向二维。保持终端运行，Ctrl+C 停止服务。')+'</p></section>'
     (SITE/f'TLaser3D_User_Guide{s}.html').write_text(shell('TLaser3D · User guide',guide3,cn),encoding='utf-8')
     family='<div class="pd-top"><a href="index.html">← '+T('All projects','项目首页')+'</a><a href="TLaser'+('' if cn else '_CN')+'.html">'+T('中文版','English')+'</a></div><header class="pd-hero"><div class="pd-kicker">'+T('Semiconductor laser modeling','半导体激光器建模')+'</div><h1>TLaser</h1><p class="pd-subtitle">TLaser3D + TLaser1D</p><p class="pd-lead">'+T('Two independent applications: a quasi-3D (coupled 1D–2D) modeling and a compact five-layer 1D laser workspace.','两个独立应用：准三维（一维—二维耦合）建模与紧凑的五层一维激光器工作区。')+'</p></header><section class="pd-section"><div class="pd-grid">'+''.join('<article class="pd-card"><h2>'+app+'</h2><p>'+desc+'</p><a class="pd-btn" href="'+app+s+'.html">'+T('Application overview','应用介绍')+'</a></article>' for app,desc in [('TLaser3D',T('Coupled longitudinal and transverse laser modeling, engineering diagrams, demonstrations and device calibration.','纵向与横向耦合激光器建模、工程映射图、演示及器件标定。')),('TLaser1D',T('Five-layer semiconductor transport, optical and thermal coupling, four design workspaces and numerical validation.','五层半导体输运、光热耦合、四个设计工作区及数值验证。'))])+'</div></section>'
-    family+='<section class="pd-section" id="application-access"><h2>'+T('Application access','应用访问')+'</h2>'+access_html(cn)+'<p>'+T('The same package includes Start_TLaser1D.cmd (port 8502) and Start_TLaser3D.cmd (port 8501).','同一应用包包含 Start_TLaser1D.cmd（8502 端口）与 Start_TLaser3D.cmd（8501 端口）。')+'</p></section>'
+    family+='<section class="pd-section" id="application-access"><h2>'+T('Application access','应用访问')+'</h2>'+access_html(cn)+'<p>'+T('The same repository provides run_tlaser1d.ps1 (port 8502) and run_tlaser3d.ps1 (port 8501).','同一仓库提供 run_tlaser1d.ps1（8502 端口）与 run_tlaser3d.ps1（8501 端口）。')+'</p></section>'
     (SITE/f'TLaser{s}.html').write_text(shell('TLaser · TLaser3D & TLaser1D',family,cn),encoding='utf-8')
 
 for path in SITE.rglob('*'):

@@ -43,6 +43,8 @@ def check(root):
                 errors.append(str(file)+": language/title/encoding error")
             if re.search(r"request (?:application )?access|申请应用访问权限|source code.{0,40}private",text,re.I):
                 errors.append(str(file)+": obsolete restricted-access guidance")
+            if re.search(r'Downloads/TLaser[^"<>\s]*\.zip|github\.com/ZhenwenWan/(?:TLaser|PDetector)/archive/|py -3\.12 -m venv',text):
+                errors.append(str(file)+": obsolete ZIP download or environment command")
             if 'http-equiv="refresh"' not in text and 'github.com/ZhenwenWan/'+('PDetector' if 'PDetector' in str(file) else 'TLaser') not in text:
                 errors.append(str(file)+": missing public source access")
             for url in parser.links:
@@ -63,6 +65,9 @@ def check(root):
     for guide in root.glob("TLaser_User_Manual*.md"):
         if 'github.com/ZhenwenWan/TLaser' not in guide.read_text(encoding='utf-8'):
             errors.append(guide.name+": missing public source guide")
+    for guide in [*guides,*root.glob('TLaser_User_Manual*.md')]:
+        if guide.suffix=='.md' and re.search(r'Downloads/TLaser[^\s]*\.zip|github\.com/ZhenwenWan/(?:TLaser|PDetector)/archive/|py -3\.12 -m venv',guide.read_text(encoding='utf-8')):
+            errors.append(str(guide.relative_to(root))+": obsolete ZIP download or environment command")
     return {"pages":len(files),"local_links_checked":checked,"passed":not errors,"errors":errors}
 
 

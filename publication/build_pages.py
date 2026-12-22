@@ -1,4 +1,4 @@
-"""Build the private-source public TLaser brochures."""
+"""Build the public TLaser pages and source-install guides."""
 from pathlib import Path
 import runpy
 
